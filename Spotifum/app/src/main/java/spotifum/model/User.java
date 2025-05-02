@@ -11,7 +11,7 @@ public abstract class User {
         PREMIUM_TOP // Plano premium top
     };
 
-    private int id; // Identificador único do utilizador
+    private int username; // Identificador único do utilizador
     private String name; // Nome do utilizador
     private String email; // Email do utilizador
     private String address; // Endereço do utilizador
@@ -21,7 +21,7 @@ public abstract class User {
 
     // Construtor padrão
     public User() {
-        this.id = 0;
+        this.username = 0;
         this.name = "";
         this.email = "";
         this.address = "";
@@ -30,8 +30,8 @@ public abstract class User {
         this.songPlayCounts = new HashMap<>();
     }
     // Construtor com parâmetros
-    public User(int id, String name, String email, String address, SubscriptionPlan plan) {
-        this.id = id;
+    public User(int username, String name, String email, String address, SubscriptionPlan plan) {
+        this.username = username;
         this.name = name;
         this.email = email;
         this.address = address;
@@ -41,12 +41,12 @@ public abstract class User {
     }
 
     // Getters e Setters
-    public int getId() {
-        return id;
+    public int getUsername() {
+        return username;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setUsername(int username) {
+        this.username = username;
     }
 
     public String getName() {
@@ -106,7 +106,7 @@ public abstract class User {
     public void playContent(String content) {
         if (plan.allowsPlayback()) {
             System.out.println("Playing: " + content);
-            addPlayCount(content.hashCode()); // Usando hashCode para simular ID da música
+            addPlayCount(content.hashCode()); // Usando hashCode para simular username da música
         } else {
             System.out.println("Playback not allowed for your plan.");
         }
@@ -134,6 +134,6 @@ public abstract class User {
 
     @Override
     public String toString() {
-        return "User{id='" + id + "', name='" + name + "', email='" + email + "', address='" + address + "', points=" + points + ", plan=" + plan + "}";
+        return "User{username='" + username + "', name='" + name + "', email='" + email + "', address='" + address + "', points=" + points + ", plan=" + plan + "}";
     }
 }
