@@ -1,0 +1,49 @@
+package spotifum.model;
+
+public class MultimediaSong extends Song{
+    private String multimediaContent;
+
+    public MultimediaSong() {
+        super();
+        this.multimediaContent = "";
+    }
+
+    public MultimediaSong(String title, String artist, String publisher, String lyrics, String musicNotation, String genre, int durationSeconds, String multimediaContent) {
+        super(title, artist, publisher, lyrics, musicNotation, genre, durationSeconds);
+        this.multimediaContent = multimediaContent;
+    }
+
+    public MultimediaSong(MultimediaSong song) {
+        super(song);
+        this.multimediaContent = song.multimediaContent;
+    }
+
+    public String getMultimediaContent() {
+        return multimediaContent;
+    }
+
+    public void setMultimediaContent(String multimediaContent) {
+        this.multimediaContent = multimediaContent;
+    }
+
+    @Override
+    public boolean hasMultimedia() {
+        return true;
+    }
+
+    @Override
+    public void play() {
+        System.out.println("Playing (Multimedia): " + getTitle());
+        System.out.println("Artist: " + getArtist());
+        System.out.println("Lyrics: " + getLyrics());
+        System.out.println("Music Notation: " + getMusicNotation());
+        System.out.println("Multimedia Content: " + getMultimediaContent());
+        System.out.println("Duration: " + getDuration());
+    }
+
+    @Override
+    public String getDescription() {
+        return String.format("%s – %s (%s, %s) (Multimedia)", getTitle(), getArtist(), getGenre(), getDuration());
+    }
+
+}
