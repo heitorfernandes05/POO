@@ -6,8 +6,8 @@ public class ExplicitSong extends Song{
         super();
     }
 
-    public ExplicitSong(String title, String artist, String publisher, String lyrics, String musicNotation, String genre, int durationSeconds) {
-        super(title, artist, publisher, lyrics, musicNotation, genre, durationSeconds);
+    public ExplicitSong(int id, String title, String artist, String publisher, String lyrics, String musicNotation, String genre, int durationSeconds) {
+        super(id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds);
     }
 
     public ExplicitSong(ExplicitSong song) {
@@ -30,7 +30,7 @@ public class ExplicitSong extends Song{
 
     @Override
     public String getDescription() {
-        return String.format("%s – %s (%s, %s) (Explicit)", getTitle(), getArtist(), getGenre(), getDuration());
+        return String.format("%d: %s – %s (%s, %s) (Explicit)", getId(), getTitle(), getArtist(), getGenre(), getDuration());
     }
 
 }
