@@ -2,6 +2,7 @@ package spotifum.model;
 
 public class Song implements Playable {
 
+    private int id;
     private String title;
     private String artist;
     private String publisher;
@@ -11,6 +12,7 @@ public class Song implements Playable {
     private int durationSeconds;
 
     public Song() {
+        this.id = 0;
         this.title = "";
         this.artist = "";
         this.publisher = "";
@@ -20,8 +22,9 @@ public class Song implements Playable {
         this.durationSeconds = 0;
     }
 
-    public Song(String title, String artist, String publisher, String lyrics, String musicNotation, String genre,
+    public Song(Int id, String title, String artist, String publisher, String lyrics, String musicNotation, String genre,
         int durationSeconds) {
+        this.id = id;
         this.title = title;
         this.artist = artist;
         this.publisher = publisher;
@@ -32,6 +35,7 @@ public class Song implements Playable {
     }
 
     public Song(Song song) {
+        this.id = song.id;
         this.title = song.title;
         this.artist = song.artist;
         this.publisher = song.publisher;
@@ -39,6 +43,14 @@ public class Song implements Playable {
         this.musicNotation = song.musicNotation;
         this.genre = song.genre;
         this.durationSeconds = song.durationSeconds;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getTitle() {
@@ -120,13 +132,13 @@ public class Song implements Playable {
     }
 
     public String getDescription() {
-        return String.format("%s – %s (%s, %s)", title, artist, genre, getDuration());
+        return String.format("%d: %s – %s (%s, %s)", id, title, artist, genre, getDuration());
     }
 
     @Override
     public String toString() {
         return String.format(
-            "Song[title=%s, artist=%s, publisher=%s, lyrics=%s, musicNotation=%s, genre=%s, durationSeconds=%d, explicit=%s, multimedia=%s]",
-            title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, isExplicit(), hasMultimedia());
+            "Song[id=%d, title=%s, artist=%s, publisher=%s, lyrics=%s, musicNotation=%s, genre=%s, durationSeconds=%d, explicit=%s, multimedia=%s]",
+            id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, isExplicit(), hasMultimedia());
     }
 }
