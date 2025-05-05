@@ -4,26 +4,28 @@ public class Song implements Playable {
 
     private int id;
     private String title;
-    private String artist;
+    private Artist artist;
     private String publisher;
     private String lyrics;
     private String musicNotation;
     private String genre;
     private int durationSeconds;
+    private int playCount;
 
     public Song() {
         this.id = 0;
         this.title = "";
-        this.artist = "";
+        this.artist = new Artist();
         this.publisher = "";
         this.lyrics = "";
         this.musicNotation = "";
         this.genre = "";
         this.durationSeconds = 0;
+        this.playCount = 0;
     }
 
-    public Song(Int id, String title, String artist, String publisher, String lyrics, String musicNotation, String genre,
-        int durationSeconds) {
+    public Song(Int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, String genre,
+        int durationSeconds, int playCount) {
         this.id = id;
         this.title = title;
         this.artist = artist;
@@ -32,6 +34,7 @@ public class Song implements Playable {
         this.musicNotation = musicNotation;
         this.genre = genre;
         this.durationSeconds = durationSeconds;
+        this.playCount = playCount;
     }
 
     public Song(Song song) {
@@ -43,6 +46,7 @@ public class Song implements Playable {
         this.musicNotation = song.musicNotation;
         this.genre = song.genre;
         this.durationSeconds = song.durationSeconds;
+        this.playCount = song.playCount;
     }
 
     public int getId() {
@@ -61,11 +65,11 @@ public class Song implements Playable {
         this.title = title;
     }
 
-    public String getArtist() {
+    public Artist getArtist() {
         return artist;
     }
 
-    public void setArtist(String artist) {
+    public void setArtist(Artist artist) {
         this.artist = artist;
     }
 
@@ -109,6 +113,14 @@ public class Song implements Playable {
         this.durationSeconds = durationSeconds;
     }
 
+    public int getPlayCount() {
+        return playCount;
+    }
+
+    public void setPlayCount(int playCount) {
+        this.playCount = playCount;
+    }
+
     public String getDuration() {
         int minutes = durationSeconds / 60;
         int seconds = durationSeconds % 60;
@@ -124,21 +136,23 @@ public class Song implements Playable {
     }
 
     public void play() {
+        playCount++;
+        artist.incrementStreamCount();
         System.out.println("Playing: " + title);
-        System.out.println("Artist: " + artist);
+        System.out.println("Artist: " + artist.getName());
         System.out.println("Lyrics: " + lyrics);
         System.out.println("Music Notation: " + musicNotation);
         System.out.println("Duration: " + getDuration());
     }
 
     public String getDescription() {
-        return String.format("%d: %s – %s (%s, %s)", id, title, artist, genre, getDuration());
+        return String.format("%d: %s – %s (%s, %s)", id, title, artist.getName(), genre, getDuration());
     }
 
     @Override
     public String toString() {
         return String.format(
-            "Song[id=%d, title=%s, artist=%s, publisher=%s, lyrics=%s, musicNotation=%s, genre=%s, durationSeconds=%d, explicit=%s, multimedia=%s]",
-            id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, isExplicit(), hasMultimedia());
+            "Song[id=%d, title=%s, artist=%s, publisher=%s, lyrics=%s, musicNotation=%s, genre=%s, durationSeconds=%d, explicit=%s, multimedia=%s, playCount=%d]",
+            id, title, artist.getName(), publisher, lyrics, musicNotation, genre, durationSeconds, isExplicit(), hasMultimedia(), playCount);
     }
 }

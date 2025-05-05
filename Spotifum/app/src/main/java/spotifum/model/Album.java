@@ -3,7 +3,7 @@ package spotifum.model;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Album {
+public class Album implements Playable {
     private int id; // Identificador único do álbum
     private String title; // Título do álbum (alterado de "name" para "title")
     private String artist; // Nome do artista
@@ -87,6 +87,13 @@ public class Album {
 
     public void removeSong(Song song) {
         this.songs.remove(song);
+    }
+
+    public void play() {
+        System.out.println("Playing album: " + title);
+        for (Song song : songs) {
+            song.play(); // Chama o método play de cada música
+        }
     }
 
     public int getTotalDuration() {

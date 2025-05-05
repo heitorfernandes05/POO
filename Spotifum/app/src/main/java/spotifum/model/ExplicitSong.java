@@ -6,8 +6,8 @@ public class ExplicitSong extends Song{
         super();
     }
 
-    public ExplicitSong(int id, String title, String artist, String publisher, String lyrics, String musicNotation, String genre, int durationSeconds) {
-        super(id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds);
+    public ExplicitSong(int id, String title, String artist, String publisher, String lyrics, String musicNotation, String genre, int durationSeconds, int playCount) {
+        super(id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, playCount);
     }
 
     public ExplicitSong(ExplicitSong song) {
@@ -21,6 +21,7 @@ public class ExplicitSong extends Song{
 
     @Override
     public void play() {
+        playCount++;
         System.out.println("Playing (Explicit): " + getTitle());
         System.out.println("Artist: " + getArtist());
         System.out.println("Lyrics: " + getLyrics());

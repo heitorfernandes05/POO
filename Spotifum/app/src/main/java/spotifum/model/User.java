@@ -3,14 +3,7 @@ package spotifum.model;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class User {
-
-    public enum SubscriptionPlan {
-        FREE, // Plano gratuito
-        PREMIUM_BASE, // Plano premium base
-        PREMIUM_TOP // Plano premium top
-    };
-
+public class User {
     private int username; // Identificador único do utilizador
     private String name; // Nome do utilizador
     private String email; // Email do utilizador
@@ -104,7 +97,7 @@ public abstract class User {
     
     // Método para simular reprodução de conteúdo
     public void playContent(String content) {
-        if (plan.allowsPlayback()) {
+        if (plan.allowsSkippingBackward()) {
             System.out.println("Playing: " + content);
             addPlayCount(content.hashCode()); // Usando hashCode para simular username da música
         } else {
@@ -114,7 +107,7 @@ public abstract class User {
 
     // Método para calcular pontos com base no plano do utilizador
     public void calculatePoints(int songsPlayed) {
-        switch (plan) {
+        switch (plan.getPlan()) {
             case FREE:
                 addPoints(songsPlayed * 5); // Free: 5 pontos por música
                 break;

@@ -1,6 +1,6 @@
 package spotifum.model;
 
-public class FreePlan implements SubscriptionPlan {
+public class FreePlan extends SubscriptionPlan {
 
     @Override
     public boolean allowsLibraryAccess() {

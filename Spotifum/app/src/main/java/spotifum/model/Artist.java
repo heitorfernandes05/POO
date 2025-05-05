@@ -1,0 +1,67 @@
+package spotifum.model;
+
+public class Artist {
+    private int id;
+    private String name;
+    private int streamCount;
+
+    public Artist() {
+        this.id = 0;
+        this.name = "";
+        this.streamCount = 0;
+    }
+
+    public Artist(int id, String name, int streamCount) {
+        this.id = id;
+        this.name = name;
+        this.streamCount = streamCount;
+    }
+
+    public Artist(Artist artist) {
+        this.id = artist.id;
+        this.name = artist.name;
+        this.streamCount = artist.streamCount;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getStreamCount() {
+        return streamCount;
+    }   
+
+    public void setStreamCount(int streamCount) {
+        this.streamCount = streamCount;
+    }
+
+    public void incrementStreamCount() {
+        this.streamCount++;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Artist{id=%d, name='%s', streamCount=%d}", id, name, streamCount);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Artist artist = (Artist) obj;
+        return id == artist.id && streamCount == artist.streamCount && name.equals(artist.name);
+    }
+
+}
