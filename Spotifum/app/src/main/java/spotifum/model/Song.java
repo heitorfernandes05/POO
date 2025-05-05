@@ -24,7 +24,7 @@ public class Song implements Playable {
         this.playCount = 0;
     }
 
-    public Song(Int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, String genre,
+    public Song(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, String genre,
         int durationSeconds, int playCount) {
         this.id = id;
         this.title = title;
@@ -119,6 +119,10 @@ public class Song implements Playable {
 
     public void setPlayCount(int playCount) {
         this.playCount = playCount;
+    }
+
+    public void incrementPlayCount() {
+        playCount++;
     }
 
     public String getDuration() {

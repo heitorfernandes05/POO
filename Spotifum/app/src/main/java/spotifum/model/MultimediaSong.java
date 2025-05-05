@@ -8,8 +8,8 @@ public class MultimediaSong extends Song{
         this.multimediaContent = "";
     }
 
-    public MultimediaSong(int id, String title, String artist, String publisher, String lyrics, String musicNotation, String genre, int durationSeconds, String multimediaContent) {
-        super(int id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds);
+    public MultimediaSong(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, String genre, int durationSeconds, int playCount ,String multimediaContent) {
+        super(id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, playCount);
         this.multimediaContent = multimediaContent;
     }
 
@@ -33,6 +33,8 @@ public class MultimediaSong extends Song{
 
     @Override
     public void play() {
+        this.incrementPlayCount();
+        this.getArtist().incrementStreamCount();
         System.out.println("Playing (Multimedia): " + getTitle());
         System.out.println("Artist: " + getArtist());
         System.out.println("Lyrics: " + getLyrics());
