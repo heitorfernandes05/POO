@@ -1,6 +1,5 @@
 package spotifum.model;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 
 public abstract class Playlist implements Playable, MusicCollection {
