@@ -1,39 +1,41 @@
 package spotifum.model;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 public class User {
-    private int username; // Identificador único do utilizador
-    private String name; // Nome do utilizador
-    private String email; // Email do utilizador
-    private String address; // Endereço do utilizador
-    private int points; // Pontos acumulados pelo utilizador
-    private SubscriptionPlan plan; // Plano de subscrição do utilizador
-    private Map<Integer, Integer> songPlayCounts; // Estatísticas de reprodução por música
+    private int username;
+    private String name;
+    private String email;
+    private String address;
+    private int points;
+    private SubscriptionPlan plan;
+    private List<Stream> streams;
 
-    // Construtor padrão
+
     public User() {
         this.username = 0;
         this.name = "";
         this.email = "";
         this.address = "";
-        this.points = 0; // Pontos iniciais
+        this.points = 0; 
         this.plan = null;
-        this.songPlayCounts = new HashMap<>();
+        this.streams = new ArrayList<>();
     }
-    // Construtor com parâmetros
-    public User(int username, String name, String email, String address, SubscriptionPlan plan) {
-        this.username = username;
+    
+
+    public User(int id, String name, String email, String address, int points, SubscriptionPlan plan) {
+        this.username = id;
         this.name = name;
         this.email = email;
         this.address = address;
-        this.points = 0; // Pontos iniciais
+        this.points = points;
         this.plan = plan;
-        this.songPlayCounts = new HashMap<>();
+        this.streams = new ArrayList<>();
     }
 
-    // Getters e Setters
+
     public int getUsername() {
         return username;
     }
@@ -82,43 +84,51 @@ public class User {
         this.plan = plan;
     }
 
-    // Métodos para estatísticas de reprodução
-    public void addPlayCount(int idSong) {
-        songPlayCounts.put(idSong, songPlayCounts.getOrDefault(idSong, 0) + 1);
+    public List<Stream> getStreams() {
+        return streams;
     }
 
-    public int getTotalPlayCount() {
-        return songPlayCounts.values().stream().mapToInt(Integer::intValue).sum();
+    public void setStreams(List<Stream> streams) {
+        this.streams = streams;
     }
 
-    public int getPlayCountForSong(int idSong) {
-        return songPlayCounts.getOrDefault(idSong, 0);
+    public void addStream(Stream stream) {
+        this.streams.add(stream);
+    }
+
+    public Stream generateStream(Song song) {
+        int maxId = 0;
+        for (Stream stream : streams) {
+            if (stream.getId() > maxId) {
+                maxId = stream.getId();
+            }
+        }
+        return new Stream(maxId + 1, song, LocalDateTime.now());
     }
     
-    // Método para simular reprodução de conteúdo
+    
     public void playContent(String content) {
         if (plan.allowsSkippingBackward()) {
             System.out.println("Playing: " + content);
-            addPlayCount(content.hashCode()); // Usando hashCode para simular username da música
         } else {
             System.out.println("Playback not allowed for your plan.");
         }
     }
 
-    // Método para calcular pontos com base no plano do utilizador
+
     public void calculatePoints(int songsPlayed) {
         switch (plan.getPlan()) {
             case FREE:
-                addPoints(songsPlayed * 5); // Free: 5 pontos por música
+                addPoints(songsPlayed * 5); 
                 break;
             case PREMIUM_BASE:
-                addPoints(songsPlayed * 10); // PremiumBase: 10 pontos por música
+                addPoints(songsPlayed * 10);
                 break;
             case PREMIUM_TOP:
                 if (points == 0) {
-                    addPoints(100); // PremiumTop: 100 pontos iniciais
+                    addPoints(100);
                 }
-                addPoints((int) (songsPlayed * (points * 0.025))); // 2.5% dos pontos acumulados por música
+                addPoints((int) (songsPlayed * (points * 0.025)));
                 break;
             default:
                 System.out.println("Plano desconhecido. Não foi possível calcular os pontos.");

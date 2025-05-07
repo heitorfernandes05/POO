@@ -2,27 +2,26 @@ package spotifum.model;
 
 public class PremiumBasePlan extends SubscriptionPlan {
 
-    @Override
+    public PremiumBasePlan() {
+        super(Plan.PREMIUM_BASE);
+    }
+
     public boolean allowsLibraryAccess() {
         return true;
     }
 
-    @Override
     public boolean allowsDisableShuffle() {
         return true;
     }
 
-    @Override
     public boolean allowsManualPlaylistCreation() {
         return true;
     }
 
-    @Override
     public boolean allowsPersonalizedPlaylistCreation() {
         return false;
     }
 
-    @Override
     public boolean allowsSkippingBackward() {
         return true;
     }

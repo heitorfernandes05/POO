@@ -34,7 +34,7 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = "spotifum.App"
+    mainClass = "spotifum.main.App"
 }
 
 tasks.named<Test>("test") {
