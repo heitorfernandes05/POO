@@ -126,7 +126,7 @@ public class Song implements Playable {
     }
 
     public void incrementPlayCount() {
-        this.playCount++;
+        playCount++;
     }
 
     public String getDuration() {
