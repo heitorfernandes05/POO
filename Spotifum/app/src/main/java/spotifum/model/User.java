@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 public class User {
-    private int username;
+    private String username;
     private String name;
     private String email;
     private String address;
@@ -15,7 +15,7 @@ public class User {
 
 
     public User() {
-        this.username = 0;
+        this.username = "";
         this.name = "";
         this.email = "";
         this.address = "";
@@ -25,8 +25,8 @@ public class User {
     }
     
 
-    public User(int id, String name, String email, String address, int points, SubscriptionPlan plan) {
-        this.username = id;
+    public User(String username, String name, String email, String address, int points, SubscriptionPlan plan) {
+        this.username = username;
         this.name = name;
         this.email = email;
         this.address = address;
@@ -36,11 +36,11 @@ public class User {
     }
 
 
-    public int getUsername() {
+    public String getUsername() {
         return username;
     }
 
-    public void setUsername(int username) {
+    public void setUsername(String username) {
         this.username = username;
     }
 
