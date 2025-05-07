@@ -8,7 +8,7 @@ public class MultimediaSong extends Song{
         this.multimediaContent = "";
     }
 
-    public MultimediaSong(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, String genre, int durationSeconds, int playCount ,String multimediaContent) {
+    public MultimediaSong(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, Genre genre, int durationSeconds, int playCount, String multimediaContent) {
         super(id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, playCount);
         this.multimediaContent = multimediaContent;
     }
@@ -32,7 +32,7 @@ public class MultimediaSong extends Song{
     }
 
     @Override
-    public void play() {
+    public void play(User user) {
         this.incrementPlayCount();
         this.getArtist().incrementStreamCount();
         System.out.println("Playing (Multimedia): " + getTitle());
@@ -41,6 +41,9 @@ public class MultimediaSong extends Song{
         System.out.println("Music Notation: " + getMusicNotation());
         System.out.println("Multimedia Content: " + getMultimediaContent());
         System.out.println("Duration: " + getDuration());
+
+        Stream stream = user.generateStream(this);
+        user.addStream(stream);
     }
 
     @Override

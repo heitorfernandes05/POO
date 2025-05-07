@@ -1,37 +1,34 @@
 package spotifum.model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedHashMap;
 
-public class Album implements Playable {
-    private int id; // Identificador único do álbum
-    private String title; // Título do álbum (alterado de "name" para "title")
-    private String artist; // Nome do artista
-    private String publisher; // Nome da editora
-    private int year; // Ano de lançamento do álbum (adicionado)
-    private List<Song> songs; // Lista de músicas no álbum
+public class Album implements Playable, MusicCollection {
+    private int id;
+    private String title;
+    private String artist;
+    private String publisher;
+    private int year;
+    private LinkedHashMap<Integer, Song> songs;
 
-    // Construtor padrão
     public Album() {
         this.id = 0;
         this.title = "";
         this.artist = "";
         this.publisher = "";
-        this.year = 0; // Ano inicializado como 0
-        this.songs = new ArrayList<>();
+        this.year = 0; 
+        this.songs = new LinkedHashMap<>();
     }
 
-    // Construtor com parâmetros
     public Album(int id, String title, String artist, String publisher, int year) {
         this.id = id;
         this.title = title;
         this.artist = artist;
         this.publisher = publisher;
         this.year = year;
-        this.songs = new ArrayList<>();
+        this.songs = new LinkedHashMap<>();
     }
 
-    // Getters e Setters
+    
     public int getId() {
         return id;
     }
@@ -72,36 +69,62 @@ public class Album implements Playable {
         this.year = year;
     }
 
-    public List<Song> getSongs() {
+    public LinkedHashMap<Integer, Song> getSongs() {
         return songs;
     }
 
-    public void setSongs(List<Song> songs) {
+    public void setSongs(LinkedHashMap<Integer, Song> songs) {
         this.songs = songs;
     }
 
     // Métodos para manipular músicas no álbum
     public void addSong(Song song) {
-        this.songs.add(song);
+        this.songs.put(song.getId(), song);
     }
 
-    public void removeSong(Song song) {
-        this.songs.remove(song);
+    public void removeSong(int id) {
+        this.songs.remove(id);
     }
 
-    public void play() {
+    public Song getSong(int id) {
+        for (Song song : songs.values()) {
+            if (song.getId() == id) {
+                return song;
+            }
+        }
+        return null; // Retorna null se a música não for encontrada
+    }
+
+    public void play(User user) {
         System.out.println("Playing album: " + title);
-        for (Song song : songs) {
-            song.play(); // Chama o método play de cada música
+        for (Song song : songs.values()) {
+            song.play(user);
         }
     }
 
+    public int getSongCount() {
+        return songs.size();
+    }
+
     public int getTotalDuration() {
-        return songs.stream().mapToInt(song -> Integer.parseInt(song.getDuration())).sum(); // Soma a duração de todas as músicas
+        return songs.values().stream()
+                .mapToInt(Song::getDurationSeconds)
+                .sum(); 
+    }
+
+    public void displayAllSongs() {
+        System.out.println("Album: " + title);
+        System.out.println("Artist: " + artist);
+        System.out.println("Publisher: " + publisher);
+        System.out.println("Year: " + year);
+        System.out.println("Songs:");
+        for (Song song : songs.values()) {
+            System.out.println(song.getDescription());
+        }
     }
 
     @Override
     public String toString() {
-        return "Album{id=" + id + ", title='" + title + "', artist='" + artist + "', publisher='" + publisher + "', year=" + year + ", totalSongs=" + songs.size() + "}";
+        return "Album{id=" + id + ", title='" + title + "', artist='" + artist + "', publisher='" + publisher + "', year=" + year + ", totalSongs=" + getSongCount() + ", totalDuration=" + getTotalDuration() + "}";
     }
 }

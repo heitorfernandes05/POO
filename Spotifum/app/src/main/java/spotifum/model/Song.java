@@ -2,13 +2,17 @@ package spotifum.model;
 
 public class Song implements Playable {
 
+    public enum Genre {
+        POP, ROCK, JAZZ, CLASSICAL, HIP_HOP, COUNTRY, ELECTRONIC, REGGAE, BLUES, FOLK
+    }
+
     private int id;
     private String title;
     private Artist artist;
     private String publisher;
     private String lyrics;
     private String musicNotation;
-    private String genre;
+    private Genre genre;
     private int durationSeconds;
     private int playCount;
 
@@ -19,12 +23,12 @@ public class Song implements Playable {
         this.publisher = "";
         this.lyrics = "";
         this.musicNotation = "";
-        this.genre = "";
+        this.genre = null;
         this.durationSeconds = 0;
         this.playCount = 0;
     }
 
-    public Song(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, String genre,
+    public Song(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, Genre genre,
         int durationSeconds, int playCount) {
         this.id = id;
         this.title = title;
@@ -97,11 +101,11 @@ public class Song implements Playable {
         this.musicNotation = musicNotation;
     }
 
-    public String getGenre() {
+    public Genre getGenre() {
         return genre;
     }
 
-    public void setGenre(String genre) {
+    public void setGenre(Genre genre) {
         this.genre = genre;
     }
 
@@ -139,14 +143,23 @@ public class Song implements Playable {
         return false;
     }
 
-    public void play() {
-        playCount++;
+    public void play(User user) {
+        this.incrementPlayCount();
         artist.incrementStreamCount();
         System.out.println("Playing: " + title);
         System.out.println("Artist: " + artist.getName());
         System.out.println("Lyrics: " + lyrics);
         System.out.println("Music Notation: " + musicNotation);
         System.out.println("Duration: " + getDuration());
+
+        try {
+            Thread.sleep(durationSeconds * 1000L); // Convert to milliseconds
+        } catch (InterruptedException e) {
+            System.out.println("Playback interrupted.");
+        }
+
+        Stream newStream = user.generateStream(this);
+        user.addStream(newStream);
     }
 
     public String getDescription() {

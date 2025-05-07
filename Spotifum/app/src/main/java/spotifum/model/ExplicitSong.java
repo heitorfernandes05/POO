@@ -6,7 +6,7 @@ public class ExplicitSong extends Song{
         super();
     }
 
-    public ExplicitSong(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, String genre, int durationSeconds, int playCount) {
+    public ExplicitSong(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, Genre genre, int durationSeconds, int playCount) {
         super(id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, playCount);
     }
 
@@ -20,7 +20,7 @@ public class ExplicitSong extends Song{
     }
 
     @Override
-    public void play() {
+    public void play(User user) {
         this.incrementPlayCount();
         this.getArtist().incrementStreamCount();
         System.out.println("Playing (Explicit): " + getTitle());
@@ -28,6 +28,9 @@ public class ExplicitSong extends Song{
         System.out.println("Lyrics: " + getLyrics());
         System.out.println("Music Notation: " + getMusicNotation());
         System.out.println("Duration: " + getDuration());
+
+        Stream stream = user.generateStream(this);
+        user.addStream(stream);
     }
 
     @Override
