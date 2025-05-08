@@ -6,8 +6,8 @@ public class ExplicitSong extends Song{
         super();
     }
 
-    public ExplicitSong(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, Genre genre, int durationSeconds, int playCount) {
-        super(id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, playCount);
+    public ExplicitSong(int id, String albumTitle, String title, Artist artist, String publisher, String lyrics, String musicNotation, Genre genre, int durationSeconds, int playCount) {
+        super(id, albumTitle, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, playCount);
     }
 
     public ExplicitSong(ExplicitSong song) {
@@ -38,4 +38,14 @@ public class ExplicitSong extends Song{
         return String.format("%d: %s – %s (%s, %s) (Explicit)", getId(), getTitle(), getArtist(), getGenre(), getDuration());
     }
 
+    @Override
+    public String toString() {
+        return String.format("ExplicitSong{id=%d, title='%s', artist=%s, publisher='%s', lyrics='%s', musicNotation='%s', genre=%s, durationSeconds=%d, playCount=%d}", 
+                getId(), getTitle(), getArtist(), getPublisher(), getLyrics(), getMusicNotation(), getGenre(), getDurationSeconds(), getPlayCount());
+    }
+
+    @Override
+    public ExplicitSong clone() {
+        return new ExplicitSong(this);
+    }
 }

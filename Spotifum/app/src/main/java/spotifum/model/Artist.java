@@ -64,4 +64,8 @@ public class Artist {
         return id == artist.id && streamCount == artist.streamCount && name.equals(artist.name);
     }
 
+    @Override
+    public Artist clone() {
+        return new Artist(this.id, this.name, this.streamCount);
+    }
 }

@@ -139,4 +139,21 @@ public class User {
     public String toString() {
         return "User{username='" + username + "', name='" + name + "', email='" + email + "', address='" + address + "', points=" + points + ", plan=" + plan + "}";
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        User user = (User) obj;
+        return points == user.points && username.equals(user.username) && name.equals(user.name) && email.equals(user.email) && address.equals(user.address) && plan.equals(user.plan);
+    }
+
+    @Override
+    public User clone() {
+        User clonedUser = new User(this.username, this.name, this.email, this.address, this.points, this.plan);
+        for (Stream stream : this.streams) {
+            clonedUser.addStream(stream.clone());
+        }
+        return clonedUser;
+    }
 }

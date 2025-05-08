@@ -60,5 +60,31 @@ public class Stream {
         }
         return maxId + 1;
     }
+    
+    @Override
+    public String toString() {
+        return "Stream{" +
+                "id=" + id +
+                ", song=" + song +
+                ", timestamp=" + timestamp +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Stream)) return false;
+
+        Stream stream = (Stream) o;
+
+        if (id != stream.id) return false;
+        if (!song.equals(stream.song)) return false;
+        return timestamp.equals(stream.timestamp);
+    }
+
+    @Override
+    public Stream clone() {
+        return new Stream(this.id, this.song.clone(), this.timestamp);
+    }
 
 }

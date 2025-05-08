@@ -127,4 +127,22 @@ public class Album implements Playable, MusicCollection {
     public String toString() {
         return "Album{id=" + id + ", title='" + title + "', artist='" + artist + "', publisher='" + publisher + "', year=" + year + ", totalSongs=" + getSongCount() + ", totalDuration=" + getTotalDuration() + "}";
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Album album = (Album) obj;
+        return id == album.id && year == album.year && title.equals(album.title) && artist.equals(album.artist) && publisher.equals(album.publisher);
+    }
+
+
+    @Override
+    public Album clone() {
+        Album clonedAlbum = new Album(this.id, this.title, this.artist, this.publisher, this.year);
+        for (Song song : this.songs.values()) {
+            clonedAlbum.addSong(song.clone());
+        }
+        return clonedAlbum;
+    }
 }
