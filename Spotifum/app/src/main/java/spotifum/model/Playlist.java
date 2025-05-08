@@ -80,5 +80,31 @@ public abstract class Playlist implements Playable, MusicCollection {
         this.songs = songs;
     }
 
-    
+    @Override
+    public String toString() {
+        return "Playlist{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", user=" + user +
+                ", privacy=" + privacy +
+                ", songs=" + songs +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Playlist)) return false;
+
+        Playlist playlist = (Playlist) o;
+
+        if (id != playlist.id) return false;
+        if (!name.equals(playlist.name)) return false;
+        if (!user.equals(playlist.user)) return false;
+        if (privacy != playlist.privacy) return false;
+        return songs.equals(playlist.songs);
+    }
+
+    @Override
+    public abstract Playlist clone();
 }

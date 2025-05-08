@@ -7,6 +7,7 @@ public class Song implements Playable {
     }
 
     private int id;
+    private String albumTitle;
     private String title;
     private Artist artist;
     private String publisher;
@@ -18,6 +19,7 @@ public class Song implements Playable {
 
     public Song() {
         this.id = 0;
+        this.albumTitle = "";
         this.title = "";
         this.artist = new Artist();
         this.publisher = "";
@@ -28,9 +30,10 @@ public class Song implements Playable {
         this.playCount = 0;
     }
 
-    public Song(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, Genre genre,
+    public Song(int id, String albumTitle, String title, Artist artist, String publisher, String lyrics, String musicNotation, Genre genre,
         int durationSeconds, int playCount) {
         this.id = id;
+        this.albumTitle = albumTitle;
         this.title = title;
         this.artist = artist;
         this.publisher = publisher;
@@ -43,6 +46,7 @@ public class Song implements Playable {
 
     public Song(Song song) {
         this.id = song.id;
+        this.albumTitle = song.albumTitle;
         this.title = song.title;
         this.artist = song.artist;
         this.publisher = song.publisher;
@@ -60,6 +64,15 @@ public class Song implements Playable {
     public void setId(int id) {
         this.id = id;
     }
+
+    public String getAlbumTitle() {
+        return albumTitle;
+    }
+
+    public void setAlbumTitle(String albumTitle) {
+        this.albumTitle = albumTitle;
+    }
+
 
     public String getTitle() {
         return title;
@@ -166,10 +179,53 @@ public class Song implements Playable {
         return String.format("%d: %s – %s (%s, %s)", id, title, artist.getName(), genre, getDuration());
     }
 
+    public static Genre stringToGenre(String genreString) {
+        switch (genreString.toUpperCase()) {
+            case "POP":
+                return Genre.POP;
+            case "ROCK":
+                return Genre.ROCK;
+            case "JAZZ":
+                return Genre.JAZZ;
+            case "CLASSICAL":
+                return Genre.CLASSICAL;
+            case "HIP_HOP":
+                return Genre.HIP_HOP;
+            case "COUNTRY":
+                return Genre.COUNTRY;
+            case "ELECTRONIC":
+                return Genre.ELECTRONIC;
+            case "REGGAE":
+                return Genre.REGGAE;
+            case "BLUES":
+                return Genre.BLUES;
+            case "FOLK":
+                return Genre.FOLK;
+            default:
+                throw new IllegalArgumentException("Unknown genre: " + genreString);
+        }
+    }
+
     @Override
     public String toString() {
         return String.format(
-            "Song[id=%d, title=%s, artist=%s, publisher=%s, lyrics=%s, musicNotation=%s, genre=%s, durationSeconds=%d, explicit=%s, multimedia=%s, playCount=%d]",
-            id, title, artist.getName(), publisher, lyrics, musicNotation, genre, durationSeconds, isExplicit(), hasMultimedia(), playCount);
+            "Song[id=%d, albumTitle=%s,title=%s, artist=%s, publisher=%s, lyrics=%s, musicNotation=%s, genre=%s, durationSeconds=%d, explicit=%s, multimedia=%s, playCount=%d]",
+            id, albumTitle, title, artist.getName(), publisher, lyrics, musicNotation, genre, durationSeconds, isExplicit(), hasMultimedia(), playCount);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Song song = (Song) obj;
+        return id == song.id && durationSeconds == song.durationSeconds && playCount == song.playCount &&
+            title.equals(song.title) && artist.equals(song.artist) && publisher.equals(song.publisher) &&
+            lyrics.equals(song.lyrics) && musicNotation.equals(song.musicNotation) && genre == song.genre;
+    }
+
+    @Override
+    public Song clone() {
+        return new Song(this.id, this.albumTitle, this.title, this.artist.clone(), this.publisher, this.lyrics, this.musicNotation,
+            this.genre, this.durationSeconds, this.playCount);
     }
 }

@@ -63,4 +63,28 @@ public class UserMadePlaylist extends Playlist {
             song.play(user);
         }
     }
+
+    @Override
+    public String toString() {
+        return "UserMadePlaylist{" +
+                "id=" + getId() +
+                ", name='" + getName() + '\'' +
+                ", user=" + getUser().getName() +
+                ", privacy=" + getPrivacy() +
+                ", songs=" + getSongs().size() +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        UserMadePlaylist that = (UserMadePlaylist) obj;
+        return getId() == that.getId() && getName().equals(that.getName()) && getUser().equals(that.getUser()) && getPrivacy() == that.getPrivacy();
+    }
+
+    @Override
+    public UserMadePlaylist clone() {
+        return new UserMadePlaylist(this);
+    }
 }

@@ -113,4 +113,33 @@ public class AutomaticallyGeneratedPlaylist extends Playlist {
         
     }
 
+    @Override
+    public String toString() {
+        return "AutomaticallyGeneratedPlaylist{" +
+                "playlistType=" + playlistType +
+                ", id=" + getId() +
+                ", name='" + getName() + '\'' +
+                ", user=" + getUser() +
+                ", privacy=" + getPrivacy() +
+                ", songs=" + getSongs() +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof AutomaticallyGeneratedPlaylist)) return false;
+        AutomaticallyGeneratedPlaylist that = (AutomaticallyGeneratedPlaylist) obj;
+        return getId() == that.getId() &&
+                getName().equals(that.getName()) &&
+                getUser().equals(that.getUser()) &&
+                getPrivacy() == that.getPrivacy() &&
+                getSongs().equals(that.getSongs()) &&
+                playlistType == that.playlistType;
+    }
+
+    @Override
+    public AutomaticallyGeneratedPlaylist clone() {
+        return new AutomaticallyGeneratedPlaylist(this);
+    }
 }

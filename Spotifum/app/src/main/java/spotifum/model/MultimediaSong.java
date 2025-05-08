@@ -8,8 +8,8 @@ public class MultimediaSong extends Song{
         this.multimediaContent = "";
     }
 
-    public MultimediaSong(int id, String title, Artist artist, String publisher, String lyrics, String musicNotation, Genre genre, int durationSeconds, int playCount, String multimediaContent) {
-        super(id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, playCount);
+    public MultimediaSong(int id, String albumTitle, String title, Artist artist, String publisher, String lyrics, String musicNotation, Genre genre, int durationSeconds, int playCount, String multimediaContent) {
+        super(id, albumTitle, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, playCount);
         this.multimediaContent = multimediaContent;
     }
 
@@ -49,6 +49,17 @@ public class MultimediaSong extends Song{
     @Override
     public String getDescription() {
         return String.format("%d: %s – %s (%s, %s) (Multimedia)", getId(), getTitle(), getArtist(), getGenre(), getDuration());
+    }
+
+    @Override
+    public String toString() {
+        return String.format("MultimediaSong{id=%d, title='%s', artist=%s, publisher='%s', lyrics='%s', musicNotation='%s', genre=%s, durationSeconds=%d, playCount=%d, multimediaContent='%s'}", 
+                getId(), getTitle(), getArtist(), getPublisher(), getLyrics(), getMusicNotation(), getGenre(), getDurationSeconds(), getPlayCount(), multimediaContent);
+    }
+
+    @Override
+    public MultimediaSong clone() {
+        return new MultimediaSong(this);
     }
 
 }

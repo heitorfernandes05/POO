@@ -14,4 +14,110 @@ public class Spotifum {
     private HashMap<Integer, Album> albums = new HashMap<>();
     private HashMap<Integer, Playlist> playlists = new HashMap<>();
     private HashMap<Integer, Artist> artists = new HashMap<>();
+
+    
+    // Funções para adicionar um usuário, música, álbum, playlist ou artista
+    public void addUser(User user) {
+        users.put(user.getUsername(), user.clone());
+    }
+
+    public void addSong(Song song) {
+        songs.put(song.getId(), song.clone());
+    }
+
+    public void addAlbum(Album album) {
+        albums.put(album.getId(), album.clone());
+    }
+
+    public void addPlaylist(Playlist playlist) {
+        playlists.put(playlist.getId(), playlist.clone());
+    }
+
+    public void addArtist(Artist artist) {
+        artists.put(artist.getId(), artist.clone());
+    }
+
+
+    // Getters para um usuário, música, álbum, playlist ou artista
+    public User getUser(String username) {
+        return users.get(username);
+    }
+
+    public Song getSong(int id) {
+        return songs.get(id);
+    }
+
+    public Album getAlbum(int id) {
+        return albums.get(id);
+    }
+
+    public Playlist getPlaylist(int id) {
+        return playlists.get(id);
+    }
+
+    public Artist getArtist(int id) {
+        return artists.get(id);
+    }
+
+    // Funções para remover um usuário, música, álbum, playlist ou artista
+    public void removeUser(String username) {
+        users.remove(username);
+    }
+
+    public void removeSong(int id) {
+        songs.remove(id);
+    }
+
+    public void removeAlbum(int id) {
+        albums.remove(id);
+    }
+
+    public void removePlaylist(int id) {
+        playlists.remove(id);
+    }
+
+    public void removeArtist(int id) {
+        artists.remove(id);
+    }
+
+
+    // Getters para acessar os HashMaps
+    public HashMap<String, User> getUsers() {
+        return users;
+    }
+
+    public HashMap<Integer, Song> getSongs() {
+        return songs;
+    }
+
+    public HashMap<Integer, Album> getAlbums() {
+        return albums;
+    }
+
+    public HashMap<Integer, Playlist> getPlaylists() {
+        return playlists;
+    }
+
+    public HashMap<Integer, Artist> getArtists() {
+        return artists;
+    }
+
+    public Artist getOrCreateArtist(String artistName) {
+        // Verifica se o artista já existe
+        Artist existingArtist = artists.values().stream()
+                .filter(artist -> artist.getName().equalsIgnoreCase(artistName))
+                .findFirst()
+                .orElse(null);
+
+        if (existingArtist != null) {
+            return existingArtist; // Retorna o artista existente
+        }
+
+        // Caso o artista não exista, cria um novo
+        int nextArtistID = artists.size() + 1; // Gera o próximo ID disponível
+        Artist newArtist = new Artist(nextArtistID, artistName, 0); // Supondo que 0 seja a popularidade inicial
+        addArtist(newArtist); // Adiciona o novo artista ao HashMap
+        System.out.println("Artista '" + artistName + "' adicionado à lista de artistas.");
+        return newArtist; // Retorna o novo artista
+    }
 }
