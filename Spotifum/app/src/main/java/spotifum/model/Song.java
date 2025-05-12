@@ -165,12 +165,7 @@ public class Song implements Playable {
         System.out.println("Music Notation: " + musicNotation);
         System.out.println("Duration: " + getDuration());
 
-        try {
-            Thread.sleep(durationSeconds * 1000L); // Convert to milliseconds
-        } catch (InterruptedException e) {
-            System.out.println("Playback interrupted.");
-        }
-
+        
         Stream newStream = user.generateStream(this);
         user.addStream(newStream);
     }
