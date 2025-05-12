@@ -26,4 +26,26 @@ public class FreePlan extends SubscriptionPlan {
     public boolean allowsSkippingBackward() {
         return false;
     }
+
+    @Override
+    public String toString() {
+        return "FreePlan{" +
+                "plan=" + getPlan() +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
+        FreePlan freePlan = (FreePlan) obj;
+
+        return getPlan() == freePlan.getPlan();
+    }
+
+    @Override
+    public FreePlan clone() {
+        return new FreePlan();
+    }
 }

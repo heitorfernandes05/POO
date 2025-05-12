@@ -117,7 +117,7 @@ public class Spotifum {
         int nextArtistID = artists.size() + 1; // Gera o próximo ID disponível
         Artist newArtist = new Artist(nextArtistID, artistName, 0); // Supondo que 0 seja a popularidade inicial
         addArtist(newArtist); // Adiciona o novo artista ao HashMap
-        System.out.println("Artista '" + artistName + "' adicionado à lista de artistas.");
+        System.out.println("Artista '" + artistName + "' adicionado à lista de artistas.\n");
         return newArtist; // Retorna o novo artista
     }
 }

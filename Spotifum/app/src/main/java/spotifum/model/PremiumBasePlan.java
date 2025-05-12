@@ -26,4 +26,26 @@ public class PremiumBasePlan extends SubscriptionPlan {
         return true;
     }
 
+
+    @Override
+    public String toString() {
+        return "PremiumBasePlan{" +
+                "plan=" + getPlan() +
+                '}';
+    }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        if (!super.equals(obj)) return false;
+
+        PremiumBasePlan that = (PremiumBasePlan) obj;
+
+        return getPlan() == that.getPlan();
+    }
+
+    @Override
+    public PremiumBasePlan clone() {
+        return new PremiumBasePlan();
+    }
 }
