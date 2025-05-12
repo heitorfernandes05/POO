@@ -2,28 +2,50 @@ package spotifum.model;
 
 public class FreePlan extends SubscriptionPlan {
 
-    @Override
+    public FreePlan() {
+        super(Plan.FREE);
+    }
+
+
     public boolean allowsLibraryAccess() {
         return false;
     }
 
-    @Override
     public boolean allowsDisableShuffle() {
         return false;
     }
 
-    @Override
     public boolean allowsManualPlaylistCreation() {
         return false;
     }
 
-    @Override
     public boolean allowsPersonalizedPlaylistCreation() {
         return false;
     }
 
-    @Override
     public boolean allowsSkippingBackward() {
         return false;
+    }
+
+    @Override
+    public String toString() {
+        return "FreePlan{" +
+                "plan=" + getPlan() +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
+        FreePlan freePlan = (FreePlan) obj;
+
+        return getPlan() == freePlan.getPlan();
+    }
+
+    @Override
+    public FreePlan clone() {
+        return new FreePlan();
     }
 }

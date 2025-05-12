@@ -1,37 +1,34 @@
 package spotifum.model;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.LinkedHashMap;
 
-public class Album implements Playable {
-    private int id; // Identificador único do álbum
-    private String title; // Título do álbum
-    private String artist; // Nome do artista
-    private String publisher; // Nome da editora
-    private int year; // Ano de lançamento do álbum
-    private Map<Integer, Song> songs; // Músicas no álbum (id -> Song)
+public class Album implements Playable, MusicCollection {
+    private int id;
+    private String title;
+    private Artist artist;
+    private String publisher;
+    private int year;
+    private LinkedHashMap<Integer, Song> songs;
 
-    // Construtor padrão
     public Album() {
         this.id = 0;
         this.title = "";
-        this.artist = "";
+        this.artist = new Artist();
         this.publisher = "";
-        this.year = 0;
-        this.songs = new HashMap<>();
+        this.year = 0; 
+        this.songs = new LinkedHashMap<>();
     }
 
-    // Construtor com parâmetros
-    public Album(int id, String title, String artist, String publisher, int year) {
+    public Album(int id, String title, Artist artist, String publisher, int year) {
         this.id = id;
         this.title = title;
         this.artist = artist;
         this.publisher = publisher;
         this.year = year;
-        this.songs = new HashMap<>();
+        this.songs = new LinkedHashMap<>();
     }
 
-    // Getters e Setters
+    
     public int getId() {
         return id;
     }
@@ -48,11 +45,11 @@ public class Album implements Playable {
         this.title = title;
     }
 
-    public String getArtist() {
+    public Artist getArtist() {
         return artist;
     }
 
-    public void setArtist(String artist) {
+    public void setArtist(Artist artist) {
         this.artist = artist;
     }
 
@@ -72,11 +69,11 @@ public class Album implements Playable {
         this.year = year;
     }
 
-    public Map<Integer, Song> getSongs() {
+    public LinkedHashMap<Integer, Song> getSongs() {
         return songs;
     }
 
-    public void setSongs(Map<Integer, Song> songs) {
+    public void setSongs(LinkedHashMap<Integer, Song> songs) {
         this.songs = songs;
     }
 
@@ -85,31 +82,67 @@ public class Album implements Playable {
         this.songs.put(song.getId(), song);
     }
 
-    public void removeSong(int songId) {
-        this.songs.remove(songId);
+    public void removeSong(int id) {
+        this.songs.remove(id);
     }
 
-    @Override
-    public void play() {
+    public Song getSong(int id) {
+        for (Song song : songs.values()) {
+            if (song.getId() == id) {
+                return song;
+            }
+        }
+        return null; // Retorna null se a música não for encontrada
+    }
+
+    public void play(User user) {
         System.out.println("Playing album: " + title);
         for (Song song : songs.values()) {
-            song.play();
+            song.play(user);
         }
+    }
+
+    public int getSongCount() {
+        return songs.size();
     }
 
     public int getTotalDuration() {
         return songs.values().stream()
-                .mapToInt(song -> Integer.parseInt(song.getDuration()))
-                .sum();
+                .mapToInt(Song::getDurationSeconds)
+                .sum(); 
+    }
+
+    public void displayAllSongs() {
+        System.out.println("Album: " + title);
+        System.out.println("Artist: " + artist);
+        System.out.println("Publisher: " + publisher);
+        System.out.println("Year: " + year);
+        System.out.println("Songs:");
+        for (Song song : songs.values()) {
+            System.out.println(song.getDescription());
+        }
     }
 
     @Override
     public String toString() {
-        return "Album{id=" + id +
-               ", title='" + title + '\'' +
-               ", artist='" + artist + '\'' +
-               ", publisher='" + publisher + '\'' +
-               ", year=" + year +
-               ", totalSongs=" + songs.size() + "}";
+        return String.format("Album{id=%d, title='%s', artist=%s, publisher='%s', year=%d, songs=%s}", id, title, artist.getName(), publisher, year, songs);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Album album = (Album) obj;
+        return id == album.id && year == album.year && title.equals(album.title) && artist.equals(album.artist) && publisher.equals(album.publisher);
+    }
+
+
+    @Override
+    public Album clone() {
+        Album clonedAlbum = new Album(this.id, this.title, this.artist, this.publisher, this.year);
+        for (Song song : this.songs.values()) {
+            clonedAlbum.addSong(song.clone());
+        }
+        return clonedAlbum;
     }
 }

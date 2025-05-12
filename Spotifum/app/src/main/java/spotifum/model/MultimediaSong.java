@@ -8,8 +8,8 @@ public class MultimediaSong extends Song{
         this.multimediaContent = "";
     }
 
-    public MultimediaSong(int id, String title, String artist, String publisher, String lyrics, String musicNotation, String genre, int durationSeconds, String multimediaContent) {
-        super(int id, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds);
+    public MultimediaSong(int id, String albumTitle, String title, Artist artist, String publisher, String lyrics, String musicNotation, Genre genre, int durationSeconds, int playCount, String multimediaContent) {
+        super(id, albumTitle, title, artist, publisher, lyrics, musicNotation, genre, durationSeconds, playCount);
         this.multimediaContent = multimediaContent;
     }
 
@@ -32,18 +32,34 @@ public class MultimediaSong extends Song{
     }
 
     @Override
-    public void play() {
+    public void play(User user) {
+        this.incrementPlayCount();
+        this.getArtist().incrementStreamCount();
         System.out.println("Playing (Multimedia): " + getTitle());
         System.out.println("Artist: " + getArtist());
         System.out.println("Lyrics: " + getLyrics());
         System.out.println("Music Notation: " + getMusicNotation());
         System.out.println("Multimedia Content: " + getMultimediaContent());
         System.out.println("Duration: " + getDuration());
+
+        Stream stream = user.generateStream(this);
+        user.addStream(stream);
     }
 
     @Override
     public String getDescription() {
         return String.format("%d: %s – %s (%s, %s) (Multimedia)", getId(), getTitle(), getArtist(), getGenre(), getDuration());
+    }
+
+    @Override
+    public String toString() {
+        return String.format("MultimediaSong{id=%d, title='%s', artist=%s, publisher='%s', lyrics='%s', musicNotation='%s', genre=%s, durationSeconds=%d, playCount=%d, multimediaContent='%s'}", 
+                getId(), getTitle(), getArtist(), getPublisher(), getLyrics(), getMusicNotation(), getGenre(), getDurationSeconds(), getPlayCount(), multimediaContent);
+    }
+
+    @Override
+    public MultimediaSong clone() {
+        return new MultimediaSong(this);
     }
 
 }

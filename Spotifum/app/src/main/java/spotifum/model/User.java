@@ -1,45 +1,58 @@
 package spotifum.model;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 public class User {
-    private int username; // Identificador único do utilizador
-    private String name; // Nome do utilizador
-    private String email; // Email do utilizador
-    private String address; // Endereço do utilizador
-    private int points; // Pontos acumulados pelo utilizador
-    private SubscriptionPlan plan; // Plano de subscrição do utilizador
-    private Map<Integer, Integer> songPlayCounts; // Estatísticas de reprodução por música
+    private String username;
+    private String password;
+    private String name;
+    private String email;
+    private String address;
+    private int points;
+    private SubscriptionPlan plan;
+    private List<Stream> streams;
 
-    // Construtor padrão
+
     public User() {
-        this.username = 0;
+        this.username = "";
+        this.password = "";
         this.name = "";
         this.email = "";
         this.address = "";
-        this.points = 0; // Pontos iniciais
+        this.points = 0; 
         this.plan = null;
-        this.songPlayCounts = new HashMap<>();
+        this.streams = new ArrayList<>();
     }
-    // Construtor com parâmetros
-    public User(int username, String name, String email, String address, SubscriptionPlan plan) {
+    
+
+    public User(String username, String password, String name, String email, String address, int points, SubscriptionPlan plan) {
         this.username = username;
+        this.password = password;
         this.name = name;
         this.email = email;
         this.address = address;
-        this.points = 0; // Pontos iniciais
+        this.points = points;
         this.plan = plan;
-        this.songPlayCounts = new HashMap<>();
+        this.streams = new ArrayList<>();
     }
 
-    // Getters e Setters
-    public int getUsername() {
+
+    public String getUsername() {
         return username;
     }
 
-    public void setUsername(int username) {
+    public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getName() {
@@ -82,43 +95,51 @@ public class User {
         this.plan = plan;
     }
 
-    // Métodos para estatísticas de reprodução
-    public void addPlayCount(int idSong) {
-        songPlayCounts.put(idSong, songPlayCounts.getOrDefault(idSong, 0) + 1);
+    public List<Stream> getStreams() {
+        return streams;
     }
 
-    public int getTotalPlayCount() {
-        return songPlayCounts.values().stream().mapToInt(Integer::intValue).sum();
+    public void setStreams(List<Stream> streams) {
+        this.streams = streams;
     }
 
-    public int getPlayCountForSong(int idSong) {
-        return songPlayCounts.getOrDefault(idSong, 0);
+    public void addStream(Stream stream) {
+        this.streams.add(stream);
+    }
+
+    public Stream generateStream(Song song) {
+        int maxId = 0;
+        for (Stream stream : streams) {
+            if (stream.getId() > maxId) {
+                maxId = stream.getId();
+            }
+        }
+        return new Stream(maxId + 1, song, LocalDateTime.now());
     }
     
-    // Método para simular reprodução de conteúdo
+    
     public void playContent(String content) {
         if (plan.allowsSkippingBackward()) {
             System.out.println("Playing: " + content);
-            addPlayCount(content.hashCode()); // Usando hashCode para simular username da música
         } else {
             System.out.println("Playback not allowed for your plan.");
         }
     }
 
-    // Método para calcular pontos com base no plano do utilizador
+
     public void calculatePoints(int songsPlayed) {
         switch (plan.getPlan()) {
             case FREE:
-                addPoints(songsPlayed * 5); // Free: 5 pontos por música
+                addPoints(songsPlayed * 5); 
                 break;
             case PREMIUM_BASE:
-                addPoints(songsPlayed * 10); // PremiumBase: 10 pontos por música
+                addPoints(songsPlayed * 10);
                 break;
             case PREMIUM_TOP:
                 if (points == 0) {
-                    addPoints(100); // PremiumTop: 100 pontos iniciais
+                    addPoints(100);
                 }
-                addPoints((int) (songsPlayed * (points * 0.025))); // 2.5% dos pontos acumulados por música
+                addPoints((int) (songsPlayed * (points * 0.025)));
                 break;
             default:
                 System.out.println("Plano desconhecido. Não foi possível calcular os pontos.");
@@ -127,6 +148,32 @@ public class User {
 
     @Override
     public String toString() {
-        return "User{username='" + username + "', name='" + name + "', email='" + email + "', address='" + address + "', points=" + points + ", plan=" + plan + "}";
+        return "User{" +
+                "username='" + username + '\'' +
+                ", password='" + password + '\'' +
+                ", name='" + name + '\'' +
+                ", email='" + email + '\'' +
+                ", address='" + address + '\'' +
+                ", points=" + points +
+                ", plan=" + plan +
+                ", streams=" + streams +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        User user = (User) obj;
+        return points == user.points && username.equals(user.username) && name.equals(user.name) && email.equals(user.email) && address.equals(user.address) && plan.equals(user.plan);
+    }
+
+    @Override
+    public User clone() {
+        User clonedUser = new User(this.username, this.password, this.name, this.email, this.address, this.points, this.plan);
+        for (Stream stream : this.streams) {
+            clonedUser.addStream(stream.clone());
+        }
+        return clonedUser;
     }
 }

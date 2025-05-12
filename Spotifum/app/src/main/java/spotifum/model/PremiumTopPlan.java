@@ -2,29 +2,51 @@ package spotifum.model;
 
 public class PremiumTopPlan extends SubscriptionPlan {
 
-    @Override
+    public PremiumTopPlan() {
+        super(Plan.PREMIUM_TOP);
+    }
+
     public boolean allowsLibraryAccess() {
         return true;
     }
 
-    @Override
     public boolean allowsDisableShuffle() {
         return true;
     }
 
-    @Override
     public boolean allowsManualPlaylistCreation() {
         return true;
     }
 
-    @Override
     public boolean allowsPersonalizedPlaylistCreation() {
         return true;
     }
 
-    @Override
     public boolean allowsSkippingBackward() {
         return true;
     }
 
+
+    @Override
+    public String toString() {
+        return "PremiumTopPlan{" +
+                "plan=" + getPlan() +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        if (!super.equals(obj)) return false;
+
+        PremiumTopPlan that = (PremiumTopPlan) obj;
+
+        return getPlan() == that.getPlan();
+    }
+
+    @Override
+    public PremiumTopPlan clone() {
+        return new PremiumTopPlan();
+    }
 }

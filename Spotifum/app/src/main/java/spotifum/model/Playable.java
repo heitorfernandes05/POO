@@ -1,6 +1,6 @@
 package spotifum.model;
 
 public interface Playable {
-    void play(); 
+    void play(User user); 
 }
 
