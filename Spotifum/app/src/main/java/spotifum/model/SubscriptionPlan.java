@@ -29,4 +29,23 @@ public abstract class SubscriptionPlan {
     public abstract boolean allowsPersonalizedPlaylistCreation();
     public abstract boolean allowsSkippingBackward();
 
+
+    @Override
+    public String toString() {
+        return "SubscriptionPlan{" +
+                "plan=" + plan +
+                '}';
+    }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
+        SubscriptionPlan that = (SubscriptionPlan) obj;
+
+        return plan == that.plan;
+    }
+
+    @Override
+    public abstract SubscriptionPlan clone();
 }

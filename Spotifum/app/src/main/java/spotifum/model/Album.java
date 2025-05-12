@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 public class Album implements Playable, MusicCollection {
     private int id;
     private String title;
-    private String artist;
+    private Artist artist;
     private String publisher;
     private int year;
     private LinkedHashMap<Integer, Song> songs;
@@ -13,13 +13,13 @@ public class Album implements Playable, MusicCollection {
     public Album() {
         this.id = 0;
         this.title = "";
-        this.artist = "";
+        this.artist = new Artist();
         this.publisher = "";
         this.year = 0; 
         this.songs = new LinkedHashMap<>();
     }
 
-    public Album(int id, String title, String artist, String publisher, int year) {
+    public Album(int id, String title, Artist artist, String publisher, int year) {
         this.id = id;
         this.title = title;
         this.artist = artist;
@@ -45,11 +45,11 @@ public class Album implements Playable, MusicCollection {
         this.title = title;
     }
 
-    public String getArtist() {
+    public Artist getArtist() {
         return artist;
     }
 
-    public void setArtist(String artist) {
+    public void setArtist(Artist artist) {
         this.artist = artist;
     }
 
@@ -125,7 +125,7 @@ public class Album implements Playable, MusicCollection {
 
     @Override
     public String toString() {
-        return "Album{id=" + id + ", title='" + title + "', artist='" + artist + "', publisher='" + publisher + "', year=" + year + ", totalSongs=" + getSongCount() + ", totalDuration=" + getTotalDuration() + "}";
+        return String.format("Album{id=%d, title='%s', artist=%s, publisher='%s', year=%d, songs=%s}", id, title, artist.getName(), publisher, year, songs);
     }
 
     @Override
