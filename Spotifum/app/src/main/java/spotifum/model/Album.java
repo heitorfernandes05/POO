@@ -1,14 +1,16 @@
 package spotifum.model;
 
+import java.io.Serializable;
 import java.util.LinkedHashMap;
 
-public class Album implements Playable, MusicCollection {
+public class Album implements Playable, MusicCollection, Serializable {
     private int id;
     private String title;
     private Artist artist;
     private String publisher;
     private int year;
     private LinkedHashMap<Integer, Song> songs;
+    private static final long serialVersionUID = 1L;
 
     public Album() {
         this.id = 0;

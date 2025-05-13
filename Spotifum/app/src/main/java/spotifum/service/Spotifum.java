@@ -1,6 +1,13 @@
 package spotifum.service;
 
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.util.HashMap;
+
 
 import spotifum.model.Album;
 import spotifum.model.Artist;
@@ -8,7 +15,8 @@ import spotifum.model.Playlist;
 import spotifum.model.Song;
 import spotifum.model.User;
 
-public class Spotifum {
+public class Spotifum implements Serializable {
+    private static final long serialVersionUID = 1L;
     private HashMap<String, User> users = new HashMap<>();
     private HashMap<Integer, Song> songs = new HashMap<>();
     private HashMap<Integer, Album> albums = new HashMap<>();
@@ -119,5 +127,25 @@ public class Spotifum {
         addArtist(newArtist); // Adiciona o novo artista ao HashMap
         System.out.println("Artista '" + artistName + "' adicionado à lista de artistas.\n");
         return newArtist; // Retorna o novo artista
+    }
+
+    // Método para salvar os dados em um arquivo
+    public void save(String filePath) {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filePath))) {
+            oos.writeObject(this); 
+            System.out.println("Dados salvos com sucesso em " + filePath);
+        } catch (IOException e) {
+            System.err.println("Erro ao salvar os dados: " + e.getMessage());
+        }
+    }
+
+    // Método para carregar os dados de um arquivo
+    public static Spotifum load(String filePath) {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filePath))) {
+            return (Spotifum) ois.readObject(); 
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Erro ao carregar os dados: " + e.getMessage());
+            return new Spotifum();
+        }
     }
 }

@@ -1,9 +1,12 @@
 package spotifum.model;
 
-public class Artist {
+import java.io.Serializable;
+
+public class Artist implements Serializable {
     private int id;
     private String name;
     private int streamCount;
+    private static final long serialVersionUID = 1L;
 
     public Artist() {
         this.id = 0;

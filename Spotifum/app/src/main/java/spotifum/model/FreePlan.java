@@ -1,6 +1,8 @@
 package spotifum.model;
+import java.io.Serializable;
 
-public class FreePlan extends SubscriptionPlan {
+public class FreePlan extends SubscriptionPlan implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     public FreePlan() {
         super(Plan.FREE);
