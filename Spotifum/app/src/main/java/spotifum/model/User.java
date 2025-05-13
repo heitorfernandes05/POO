@@ -157,6 +157,13 @@ public class User implements Serializable {
         }
     }
 
+    public int getPlayCountInPeriod(LocalDateTime startDate, LocalDateTime endDate) {
+    return streams.stream()
+                  .filter(stream -> !stream.getTimestamp().isBefore(startDate) && !stream.getTimestamp().isAfter(endDate))
+                  .mapToInt(stream -> stream.getSong().getDurationSeconds())
+                  .sum();
+    }
+
     @Override
     public String toString() {
         return "User{" +
