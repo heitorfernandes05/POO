@@ -3,6 +3,7 @@ package spotifum.model;
 import java.util.List;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.io.Serializable;
 
 public class User implements Serializable {
@@ -162,6 +163,70 @@ public class User implements Serializable {
                   .filter(stream -> !stream.getTimestamp().isBefore(startDate) && !stream.getTimestamp().isAfter(endDate))
                   .mapToInt(stream -> stream.getSong().getDurationSeconds())
                   .sum();
+    }
+
+    public int averageMusicStreams() {
+        if (streams.isEmpty()) {
+            return 0;
+        }
+        HashMap<Song, Integer> songStreams = new HashMap<>();
+        for (Stream stream : streams) {
+            Song song = stream.getSong();
+            songStreams.put(song, songStreams.getOrDefault(song, 0) + 1);
+        }
+        int totalStreams = 0;
+        for (int streamCount : songStreams.values()) {
+            totalStreams += streamCount;
+        }
+        return totalStreams / songStreams.size();
+    }
+
+    public List<Song> getFavoriteSongs(int averageMusicStreams) {
+        HashMap<Song,Integer> songsStreams = new HashMap<>();
+        for (Stream stream : streams) {
+            Song song = stream.getSong();
+            songsStreams.put(song, songsStreams.getOrDefault(song, 0) + 1);
+        }
+        List<Song> favoriteSongs = new ArrayList<>();
+        songsStreams.entrySet()
+            .stream()
+            .filter(entry -> entry.getValue() > averageMusicStreams)
+            .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+            .forEach(entry -> favoriteSongs.add(entry.getKey()));
+        return favoriteSongs;
+    }
+
+    public List<Artist> get10FavoriteArtists() {
+        HashMap<Artist,Integer> artistsStreams = new HashMap<>();
+        for (Stream stream : streams) {
+            Song song = stream.getSong();
+            Artist artist = song.getArtist();
+            artistsStreams.put(artist, artistsStreams.getOrDefault(artist, 0) + 1);
+        }
+        List<Artist> favoriteArtists = new ArrayList<>();
+        artistsStreams.entrySet()
+            .stream()
+            .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+            .limit(10)
+            .forEach(entry -> favoriteArtists.add(entry.getKey()));
+        return favoriteArtists;
+        
+    }
+
+    public List<Song.Genre> get10FavoriteGenres() {
+        HashMap<Song.Genre,Integer> genresStreams = new HashMap<>();
+        for (Stream stream : streams) {
+            Song song = stream.getSong();
+            Song.Genre genre = song.getGenre();
+            genresStreams.put(genre, genresStreams.getOrDefault(genre, 0) + 1);
+        }
+        List<Song.Genre> favoriteGenres = new ArrayList<>();
+        genresStreams.entrySet()
+            .stream()
+            .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+            .limit(10)
+            .forEach(entry -> favoriteGenres.add(entry.getKey()));
+        return favoriteGenres;
     }
 
     @Override

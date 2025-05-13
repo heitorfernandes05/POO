@@ -1,8 +1,10 @@
 package spotifum.model;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 
 
 public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializable {
@@ -86,33 +88,96 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         }
     }
 
-    public void generatePlaylist(HashMap<Integer, Song> allSongs) {
 
-        switch (playlistType) {
-            case FAVOURITE_SONGS:
-                
-                break;
-            case MAX_TIME_FAVOURITE_SONGS:
-                // Logic to generate max time favourite songs playlist
-                break;
-            case MAX_TIME_GENRE_SONGS:
-                // Logic to generate max time genre songs playlist
-                break;
-            case EXPLICIT_FAVOURITE_SONGS:
-                // Logic to generate explicit favourite songs playlist
-                break;
-            default:
-                System.out.println("Invalid playlist type.");
+    public AutomaticallyGeneratedPlaylist generatePlaylistFavouriteSongs(int id, User user, int averageMusicStreams) {
+        List<Song> favouriteSongs = getUser().getFavoriteSongs(averageMusicStreams);
+        LinkedHashMap<Integer, Song> songs = new LinkedHashMap<>();
+        for (Song song : favouriteSongs) {
+            songs.put(song.getId(), favouriteSongs.get(song.getId()));
+            
         }
+        AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
+        playlist.setId(id);
+        playlist.setPlaylistType(PlaylistType.FAVOURITE_SONGS);
+        playlist.setName("Favourite Songs");
+        playlist.setUser(user);
+        playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
+        playlist.setSongs(songs);
+        return playlist;
+
     }
 
-    public void generatePlaylistFavouriteSongs(HashMap<Integer, Song> allSongs) {
-        
+    public AutomaticallyGeneratedPlaylist generatePlaylistMaxTimeFavouriteSongs(int id, User user, int averageMusicStreams, int maxTime) {
+        List<Song> favouriteSongs = getUser().getFavoriteSongs(averageMusicStreams);
+        LinkedHashMap<Integer, Song> songs = new LinkedHashMap<>();
+        int currentTime = 0;
+        for (Song song : favouriteSongs) {
+            if (currentTime + song.getDurationSeconds() <= maxTime) {
+            songs.put(song.getId(), favouriteSongs.get(song.getId()));
+            currentTime += song.getDurationSeconds();
+            } else {
+            break;
+            }
+        }
+        AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
+        playlist.setId(id);
+        playlist.setPlaylistType(PlaylistType.MAX_TIME_FAVOURITE_SONGS);
+        playlist.setName((currentTime / 60) + " Minutes of Favourite Songs");
+        playlist.setUser(user);
+        playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
+        playlist.setSongs(songs);
+
+        return playlist;
     }
 
-    public void generatePlaylistMaxTimeFavouriteSongs(HashMap<Integer, Song> allSongs, int maxTime) {
-        
+    public AutomaticallyGeneratedPlaylist generatePlaylistMaxTimeGenreSongs(HashMap<Integer, Song> allSongs, int id, User user, int averageMusicStreams, int maxTime, Song.Genre genre) {
+        LinkedHashMap<Integer, Song> songs = new LinkedHashMap<>();
+        int currentTime = 0;
+        List<Song> genreSongs = new ArrayList<>();
+        for (Song song : allSongs.values()) {
+            if (song.getGenre().equals(genre)) {
+            genreSongs.add(song);
+            }
+        }
+        java.util.Collections.shuffle(genreSongs);
+        for (Song song : genreSongs) {
+            if (currentTime + song.getDurationSeconds() <= maxTime) {
+            songs.put(song.getId(), song);
+            currentTime += song.getDurationSeconds();
+            } else {
+            break;
+            }
+        }
+        AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
+        playlist.setId(id);
+        playlist.setPlaylistType(PlaylistType.MAX_TIME_GENRE_SONGS);
+        playlist.setName("Max Time "  + Song.genreToString(genre) +  " Songs");
+        playlist.setUser(user);
+        playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
+        playlist.setSongs(songs);
+
+        return playlist;
     }
+
+    public AutomaticallyGeneratedPlaylist generatePlaylistExplicitFavouriteSongs(int id, User user, int averageMusicStreams) {
+        List<Song> favouriteSongs = getUser().getFavoriteSongs(averageMusicStreams);
+        LinkedHashMap<Integer, Song> songs = new LinkedHashMap<>();
+        for (Song song : favouriteSongs) {
+            if (song.isExplicit()) {
+                songs.put(song.getId(), favouriteSongs.get(song.getId()));
+            }
+        }
+        AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
+        playlist.setId(id);
+        playlist.setPlaylistType(PlaylistType.EXPLICIT_FAVOURITE_SONGS);
+        playlist.setName("Explicit Favourite Songs");
+        playlist.setUser(user);
+        playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
+        playlist.setSongs(songs);
+
+        return playlist;
+    }
+
 
     @Override
     public String toString() {
