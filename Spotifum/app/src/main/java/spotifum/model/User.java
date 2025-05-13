@@ -3,6 +3,7 @@ package spotifum.model;
 import java.util.List;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class User {
     private String username;
@@ -144,6 +145,54 @@ public class User {
             default:
                 System.out.println("Plano desconhecido. Não foi possível calcular os pontos.");
         }
+    }
+
+    public List<Song> getFavoriteSongs() {
+        HashMap<Song,Integer> songsStreams = new HashMap<>();
+        for (Stream stream : streams) {
+            Song song = stream.getSong();
+            songsStreams.put(song, songsStreams.getOrDefault(song, 0) + 1);
+        }
+        List<Song> favoriteSongs = new ArrayList<>();
+        songsStreams.entrySet()
+            .stream()
+            .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+            .limit((int) Math.ceil(songsStreams.size() / 2.0))
+            .forEach(entry -> favoriteSongs.add(entry.getKey()));
+        return favoriteSongs;
+    }
+
+    public List<Artist> get10FavoriteArtists() {
+        HashMap<Artist,Integer> artistsStreams = new HashMap<>();
+        for (Stream stream : streams) {
+            Song song = stream.getSong();
+            Artist artist = song.getArtist();
+            artistsStreams.put(artist, artistsStreams.getOrDefault(artist, 0) + 1);
+        }
+        List<Artist> favoriteArtists = new ArrayList<>();
+        artistsStreams.entrySet()
+            .stream()
+            .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+            .limit(10)
+            .forEach(entry -> favoriteArtists.add(entry.getKey()));
+        return favoriteArtists;
+        
+    }
+
+    public List<Song.Genre> get10FavoriteGenres() {
+        HashMap<Song.Genre,Integer> genresStreams = new HashMap<>();
+        for (Stream stream : streams) {
+            Song song = stream.getSong();
+            Song.Genre genre = song.getGenre();
+            genresStreams.put(genre, genresStreams.getOrDefault(genre, 0) + 1);
+        }
+        List<Song.Genre> favoriteGenres = new ArrayList<>();
+        genresStreams.entrySet()
+            .stream()
+            .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+            .limit(10)
+            .forEach(entry -> favoriteGenres.add(entry.getKey()));
+        return favoriteGenres;
     }
 
     @Override

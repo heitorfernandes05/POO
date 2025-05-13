@@ -2,6 +2,7 @@ package spotifum.model;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 
 
 public class AutomaticallyGeneratedPlaylist extends Playlist {
@@ -85,7 +86,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist {
         }
     }
 
-    public void generatePlaylist(HashMap<Integer, Song> allSongs) {
+    public void generatePlaylist(HashMap<Integer, Song> allSongs, List<Stream> streams) {
 
         switch (playlistType) {
             case FAVOURITE_SONGS:
@@ -105,13 +106,23 @@ public class AutomaticallyGeneratedPlaylist extends Playlist {
         }
     }
 
-    public void generatePlaylistFavouriteSongs(HashMap<Integer, Song> allSongs) {
+    public List<Song> generatePlaylistFavouriteSongs(HashMap<Integer, Song> allSongs, List<Stream> streams) {
+        // Logic to generate favourite songs playlist
+        for (Stream stream : streams) {
+            Song song = stream.getSong();
+            if (song != null && !getSongs().containsKey(song.getId())) {
+                getSongs().put(song.getId(), song);
+            }
+        }
         
     }
 
     public void generatePlaylistMaxTimeFavouriteSongs(HashMap<Integer, Song> allSongs, int maxTime) {
         
+
     }
+
+    public List<Artist> most 
 
     @Override
     public String toString() {
