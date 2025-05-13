@@ -14,6 +14,7 @@ import spotifum.model.Artist;
 import spotifum.model.Playlist;
 import spotifum.model.Song;
 import spotifum.model.User;
+import spotifum.model.UserMadePlaylist;
 
 public class Spotifum implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -72,8 +73,32 @@ public class Spotifum implements Serializable {
         users.remove(username);
     }
 
+    
+
     public void removeSong(int id) {
-        songs.remove(id);
+        // Remove a música do sistema
+        Song removedSong = songs.remove(id);
+
+        if (removedSong == null) {
+            System.out.println("Erro: Música com ID " + id + " não encontrada no sistema.");
+            return;
+        }
+
+        // Remove a música de todas as playlists públicas no sistema
+        playlists.values().forEach(playlist -> {
+            if (playlist instanceof UserMadePlaylist) {
+                ((UserMadePlaylist) playlist).removeSong(id);
+            }
+        });
+
+        // Remove a música de todas as playlists privadas nas bibliotecas dos utilizadores
+        users.values().forEach(user -> {
+            user.getLibrary().getUserPlaylists().forEach(playlist -> {
+                playlist.removeSong(id);
+            });
+        });
+
+        System.out.println("Música com ID " + id + " removida do sistema e de todas as playlists.");
     }
 
     public void removeAlbum(int id) {
