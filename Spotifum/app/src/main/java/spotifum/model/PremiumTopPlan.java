@@ -1,6 +1,8 @@
 package spotifum.model;
+import java.io.Serializable;
 
-public class PremiumTopPlan extends SubscriptionPlan {
+public class PremiumTopPlan extends SubscriptionPlan implements Serializable  {
+    private static final long serialVersionUID = 1L;
 
     public PremiumTopPlan() {
         super(Plan.PREMIUM_TOP);
