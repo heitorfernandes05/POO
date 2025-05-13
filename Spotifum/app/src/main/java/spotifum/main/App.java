@@ -17,30 +17,43 @@ import java.util.LinkedHashMap;
 
 
 public class App {
-    private static Spotifum spotifum = new Spotifum(); // Instância central do serviço Spotifum
+    private static final String DATA_FILE = "spotifum_data.ser"; // Caminho do arquivo de persistência
+    private static Spotifum spotifum; // Instância central do serviço Spotifum
 
     public static void main(String[] args) {
+        // Carregar os dados ao iniciar
+        spotifum = Spotifum.load(DATA_FILE);
+        
         cleanConsole();
         initializeData();
         menuInicial();
     }
 
     private static void menuInicial() {
-        while (true) {
-            cleanConsole();
-            String[] opcoes = {
-                "👤 Login",
-                "🔒 Registar"
-            };
+    while (true) {
+        cleanConsole();
+        System.out.println("=== Menu Inicial ===");
+        String[] opcoes = {
+            "👤 Login",
+            "🔒 Registar",
+            "❌ Sair"
+        };
 
             NewMenu menu = new NewMenu(opcoes, "=== Menu Inicial ===");
 
-            menu.setHandler(1, App::menuLogin);
-            menu.setHandler(2, App::menuRegister);
+        menu.setHandler(1, App::menuLogin);
+        menu.setHandler(2, App::menuRegister);
 
-            menu.run();
-        }
+        // Adicionar lógica para salvar os dados ao sair
+        menu.setHandler(3, () -> {
+            System.out.println("Saindo do programa...");
+            spotifum.save(DATA_FILE); // Salvar os dados antes de sair
+            System.exit(0); // Encerrar o programa
+        });
+
+        menu.run();
     }
+}
 
     public String getGreeting() {
         return "Spotifum\n";
@@ -802,8 +815,6 @@ public class App {
     
         System.out.println("Dados iniciais carregados com sucesso!");
     }
-
-
 
     // Clean console method
 

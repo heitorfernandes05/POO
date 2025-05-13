@@ -77,11 +77,11 @@ public class NewMenu {
             System.out.println(this.titulo); // Exibe o título do menu
             show();
             op = readOption();
-            if (op == 0) {
-                System.out.println("Saindo do programa...");
-                System.exit(0);
-            }
-
+            // if (op == 0) {
+            //     System.out.println("A sair...");
+            // } else if (op == -1) {
+            //     System.out.println("Opção inválida! Tente novamente.");
+            // } else
             if (op > 0 && !this.disponivel.get(op - 1).validate()) {
                 System.out.println("Opção indisponível! Tente novamente.");
             } else if (op > 0) {
@@ -119,7 +119,7 @@ public class NewMenu {
             System.out.print(" - ");
             System.out.println(this.disponivel.get(i).validate()?this.opcoes.get(i):"---");
         }
-        System.out.println("0 - Sair");
+        //System.out.println("0 - Sair");
     }
 
     /** Ler uma opção válida */

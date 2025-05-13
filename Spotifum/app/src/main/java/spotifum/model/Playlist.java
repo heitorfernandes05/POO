@@ -1,14 +1,17 @@
 package spotifum.model;
 
+import java.io.Serial;
 import java.util.LinkedHashMap;
+import java.io.Serializable;
 
-public abstract class Playlist implements Playable, MusicCollection {
+public abstract class Playlist implements Playable, MusicCollection, Serializable {
 
     public enum PlaylistPrivacy {
         PUBLIC,
         PRIVATE
     }
 
+    private static final long serialVersionUID = 1L;
     private int id;
     private String name;
     private User user;

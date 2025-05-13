@@ -1,11 +1,13 @@
 package spotifum.model;
 
-public class Song implements Playable {
+import java.io.Serializable;
+
+public class Song implements Playable, Serializable {
 
     public enum Genre {
         POP, ROCK, JAZZ, CLASSICAL, HIP_HOP, COUNTRY, ELECTRONIC, REGGAE, BLUES, FOLK
     }
-
+    private static final long serialVersionUID = 1L;
     private int id;
     private String albumTitle;
     private String title;

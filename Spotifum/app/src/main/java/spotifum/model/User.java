@@ -3,8 +3,10 @@ package spotifum.model;
 import java.util.List;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.io.Serializable;
 
-public class User {
+public class User implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String username;
     private String password;
     private String name;
