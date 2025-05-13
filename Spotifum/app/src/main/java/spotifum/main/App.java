@@ -9,6 +9,11 @@ import spotifum.service.Spotifum;
 import spotifum.model.FreePlan;
 import spotifum.model.PremiumBasePlan;
 import spotifum.model.PremiumTopPlan;
+import spotifum.model.Library;
+import spotifum.model.Playlist;
+import spotifum.model.UserMadePlaylist;
+import spotifum.model.AutomaticallyGeneratedPlaylist;
+import java.util.LinkedHashMap;
 
 
 public class App {
@@ -73,9 +78,9 @@ public class App {
             if (plan instanceof FreePlan) {
                 menuUtilizadorFree(user);
             } else if (plan instanceof PremiumBasePlan) {
-                menuUtilizadorPremiumBase(user);
+                menuUtilizadorPremium(user);
             } else if (plan instanceof PremiumTopPlan) {
-                menuUtilizadorPremiumTop(user);
+                menuUtilizadorPremium(user);
             } else {
                 System.out.println("Erro: Tipo de subscrição desconhecido. Retornando ao menu inicial.");
                 pauseForKeyPress();
@@ -152,14 +157,14 @@ public class App {
         return;
     }
 
+    // MENUS UTILIZADORES
+
     // MENU DO UTILIZADOR FREE
 
     private static void menuUtilizadorFree(User currentUser) {
         cleanConsole();
         String[] opcoesUtilizador = {
             "🎵 Listar Músicas",
-            "📀 Listar Álbums",
-            "📋 Listar Playlists",
             "🎼 Tocar Música Aleatória",
             "🔙 Voltar"
         };
@@ -167,57 +172,65 @@ public class App {
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Menu Utilizador FREE ===");
 
         utilizadorMenu.setHandler(1, App::listarMusicas);
-        utilizadorMenu.setHandler(2, App::listarAlbuns);
-        utilizadorMenu.setHandler(3, App::listarPlaylists);
-        utilizadorMenu.setHandler(4, () -> tocarMusicaAleatoria(currentUser)); // Passa o utilizador atual
-        utilizadorMenu.setHandler(5, App::menuInicial);
+        utilizadorMenu.setHandler(2, () -> tocarMusicaAleatoria(currentUser)); // Passa o utilizador atual
+        utilizadorMenu.setHandler(3, App::menuInicial);
 
         utilizadorMenu.run();
     }
 
-    // MENUS UTILIZADORES
+    // MENU DO UTILIZADOR PREMIUM
 
-    // MENU DO UTILIZADOR PREMIUM BASE
-
-    private static void menuUtilizadorPremiumBase(User currentUser) {
+    private static void menuUtilizadorPremium(User currentUser) {
         cleanConsole();
         String[] opcoesUtilizador = {
             "🎵 Listar Músicas",
-            "📀 Listar Álbums",
-            "📋 Listar Playlists",
+            "📜 Listar Álbuns existentes",
+            "📚 Aceder Biblioteca",
             "🔙 Voltar"
         };
 
-        NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Menu Utilizador PREMIUM BASE ===");
+        NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Menu Utilizador PREMIUM===");
+
+        User admin = spotifum.getUser("admin");
 
         utilizadorMenu.setHandler(1, App::listarMusicas);
-        utilizadorMenu.setHandler(2, App::listarAlbuns);
-        utilizadorMenu.setHandler(3, App::listarPlaylists);
-        utilizadorMenu.setHandler(5, App::menuInicial);
-
-        utilizadorMenu.run();
-    }
-
-    // MENU DO UTILIZADOR PREMIUM TOP
-
-    private static void menuUtilizadorPremiumTop(User currentUser) {
-        cleanConsole();
-        String[] opcoesUtilizador = {
-            "🎵 Listar Músicas",
-            "📀 Listar Álbums",
-            "📋 Listar Playlists",
-            "🔙 Voltar"
-        };
-
-        NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Menu Utilizador PREMIUM TOP ===");
-
-        utilizadorMenu.setHandler(1, App::listarMusicas);
-        utilizadorMenu.setHandler(2, App::listarAlbuns);
-        utilizadorMenu.setHandler(3, App::listarPlaylists);
+        utilizadorMenu.setHandler(2, () -> listarAlbunsBiblioteca(admin));
+        utilizadorMenu.setHandler(3, () -> bibliotecaBase(currentUser));
         utilizadorMenu.setHandler(4, App::menuInicial);
 
         utilizadorMenu.run();
     }
+
+    // MENU DA BIBLIOTECA BASE
+
+    private static void bibliotecaBase(User user){
+        cleanConsole();
+        String[] opcoesUtilizador = {
+            "➕ Adicionar Álbum",
+            "📜 Listar Álbuns da biblioteca",
+            "📝 Criar e adicionar Playlist",
+            "➕ Adicionar Playlist pública à biblioteca",
+            "❌ Remover Playlist",
+            "📋 Listar Playlists da biblioteca",
+            "🔙 Voltar"
+        };
+
+        NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Biblioteca BASE ===");
+
+        utilizadorMenu.setHandler(1, () -> adicionarAlbumBiblioteca(user));
+        utilizadorMenu.setHandler(2, () -> listarAlbunsBiblioteca(user));
+        utilizadorMenu.setHandler(3, () -> criarPlaylist(user));
+        utilizadorMenu.setHandler(4, () -> adicionarPlaylistBiblioteca(user));
+        utilizadorMenu.setHandler(5, App::removerPlaylist);
+        utilizadorMenu.setHandler(6, () -> listarPlaylistsBiblioteca(user));
+        utilizadorMenu.setHandler(7, () -> menuUtilizadorPremium(user));
+
+        utilizadorMenu.run();
+    }
+
+    // MENU DA BIBLIOTECA TOP
+
+
 
 
     // MENU DO ADMINISTRADOR
@@ -237,7 +250,7 @@ public class App {
         adminMenu.setHandler(1, App::listarMusicas);
         adminMenu.setHandler(2, App::listarUtilizadores);
         adminMenu.setHandler(3, App::menuAlbum);
-        adminMenu.setHandler(4, App::menuPlaylist);
+        adminMenu.setHandler(4, App::menuPlaylistAdmin);
         adminMenu.setHandler(5, App::menuInicial);
 
         adminMenu.run();
@@ -252,12 +265,7 @@ public class App {
             return;
         } else {
             spotifum.getSongs().forEach((id, song) -> {
-                System.out.println("ID: " + id);
-                System.out.println("Título: " + song.getTitle());
-                System.out.println("Artista: " + song.getArtist().getName());
-                System.out.println("Gênero: " + song.getGenre());
-                System.out.println("Duração: " + song.getDuration());
-                System.out.println("Número de reproduções: " + song.getPlayCount());
+                System.out.println(song.getDescription());
                 System.out.println("--------------------------");
             });
             pauseForKeyPress();
@@ -304,11 +312,13 @@ public class App {
         albumMenu.setHandler(1, App::adicionarMusicaAlbum);
         albumMenu.setHandler(2, App::criarAlbum);
         albumMenu.setHandler(3, App::removerAlbum);
-        albumMenu.setHandler(4, App::listarAlbuns);
+        albumMenu.setHandler(4, () -> listarAlbunsBiblioteca(spotifum.getUser("admin")));
         albumMenu.setHandler(5, App::menuAdmin);
 
         albumMenu.run();
     }
+
+    // ADICIONAR MÚSICA A ÁLBUM
 
     private static void adicionarMusicaAlbum() {
         cleanConsole();
@@ -384,6 +394,8 @@ public class App {
         return;
     }
 
+    // CRIAR ÁLBUM
+
     private static void criarAlbum() {
         int albumID = spotifum.getAlbums().size() + 1;
 
@@ -425,6 +437,8 @@ public class App {
         return;
     }
 
+    // REMOVER ÁLBUM
+
     private static void removerAlbum() {
         cleanConsole();
         System.out.print("Digite o ID do álbum para remover: ");
@@ -443,31 +457,68 @@ public class App {
         }
     }
     
-    private static void listarAlbuns() {
+    // LISTAR ÁLBUNS
+
+    private static void listarAlbunsBiblioteca(User user) {
         cleanConsole();
         System.out.println("=== Lista de Álbuns ===");
-        if (spotifum.getAlbums().isEmpty()) {
-            System.out.println("Nenhum álbum encontrado.\n");
-            pauseForKeyPress();
-            return;
-        } else {
-            spotifum.getAlbums().forEach((id, album) -> {
-                System.out.println("- " + album.getTitle() + " (ID: " + id + ")");
-                System.out.println("  Artista: " + album.getArtist().getName());
-                System.out.println("  Editora: " + album.getPublisher());
-                System.out.println("  Ano: " + album.getYear());
-                System.out.println("  Número de músicas: " + album.getSongCount());
-                System.out.println("  Duração total: " + album.getTotalDuration() + " segundos\n");
-                System.out.println("--------------------------");
-            });
-            pauseForKeyPress();
-            return;
+        if (user.getUsername() == "admin"){ // Listar álbuns para o menu admin
+            if (spotifum.getAlbums().isEmpty()) {
+                System.out.println("Nenhum álbum encontrado.\n");
+                pauseForKeyPress();
+                return;
+            } else {
+                spotifum.getAlbums().forEach((id, album) -> {
+                    album.displayAllSongs();
+                    System.out.println("--------------------------");
+                });
+                pauseForKeyPress();
+                return;
+            }
+        } else { // Listar álbuns da biblioteca
+            if (user.getLibrary().getAlbums().isEmpty()) {
+                System.out.println("Nenhum álbum encontrado.\n");
+                pauseForKeyPress();
+                return;
+            } else {
+                user.getLibrary().getAlbums().forEach(( album) -> {
+                    System.out.println(album.getDescription()); // Utiliza o método getDescription()
+                    System.out.println("--------------------------");
+                });
+                pauseForKeyPress();
+                return;
+            }
         }
+        
+    }
+
+    // ADICIONAR ÁLBUM À BIBLIOTECA
+
+    private static void adicionarAlbumBiblioteca(User user) {
+        cleanConsole();
+        System.out.println("=== Adicionar Álbum à Biblioteca ===");
+
+        // Lista todos os álbuns disponíveis
+        listarAlbunsBiblioteca(spotifum.getUser("admin"));
+
+        System.out.print("Digite o ID do álbum para adicionar à biblioteca: ");
+        int albumID = Integer.parseInt(NewMenu.getScanner().nextLine());
+        cleanConsole();
+
+        Album album = spotifum.getAlbum(albumID);
+        if (album != null) {
+            // Adiciona o álbum à biblioteca do utilizador
+            user.getLibrary().addAlbum(album);
+            System.out.println("Álbum adicionado à biblioteca do utilizador '" + user.getUsername() + "' com sucesso!\n");
+        } else {
+            System.out.println("Erro: Não existe um álbum com o ID " + albumID + ".\n");
+        }
+        pauseForKeyPress();
     }
 
     // MENU DE GESTÃO DE PLAYLISTS
 
-    public static void menuPlaylist() {
+    public static void menuPlaylistAdmin() {
         cleanConsole();
         String[] opcoesPlaylist = {
             "❌ Remover Playlist",
@@ -477,8 +528,10 @@ public class App {
 
         NewMenu playlistMenu = new NewMenu(opcoesPlaylist, "=== Menu Playlist ===");
 
+        User admin = spotifum.getUser("admin");
+
         playlistMenu.setHandler(1, App::removerPlaylist);
-        playlistMenu.setHandler(2, App::listarPlaylists);
+        playlistMenu.setHandler(2, () -> listarPlaylistsBiblioteca(admin));
         playlistMenu.setHandler(3, App::menuAdmin);
 
         playlistMenu.run();
@@ -503,25 +556,130 @@ public class App {
         }
     }
 
-    private static void listarPlaylists() {
+    private static void listarPlaylistsBiblioteca(User user) {
         cleanConsole();
-        System.out.println("=== Lista de Playlists ===");
-        if (spotifum.getPlaylists().isEmpty()) {
-            System.out.println("Nenhuma playlist encontrada.\n");
-            pauseForKeyPress();
-            return;
-        } else {
-            spotifum.getPlaylists().forEach((id, playlist) -> {
-                System.out.println("- " + playlist.getName() + " (ID: " + id + ")");
-                System.out.println("  Criador: " + playlist.getUser().getUsername());
-                System.out.println("  Privacidade: " + playlist.getPrivacy());
-                System.out.println("  Número de músicas: " + playlist.getSongCount());
-                System.out.println("  Duração total: " + playlist.getTotalDuration() + " segundos\n");
-                System.out.println("--------------------------");
-            });
-            pauseForKeyPress();
-            return;
+        if (user.getUsername() == "admin"){ // Listar playlists para o menu admin}
+            System.out.println("=== Lista de Playlists ===");
+            if (spotifum.getPlaylists().isEmpty()) {
+                System.out.println("Nenhuma playlist encontrada.\n");
+                pauseForKeyPress();
+                return;
+            } else {
+                spotifum.getPlaylists().forEach((id, playlist) -> {
+                    System.out.println("- " + playlist.getName() + " (ID: " + id + ")");
+                    System.out.println("  Criador: " + playlist.getUser().getUsername());
+                    System.out.println("  Privacidade: " + playlist.getPrivacy());
+                    System.out.println("  Número de músicas: " + playlist.getSongCount());
+                    System.out.println("  Duração total: " + playlist.getTotalDuration() + " segundos\n");
+                    System.out.println("--------------------------");
+                });
+                pauseForKeyPress();
+                return;
+            }
+        } else { // Listar playlists para o menu utilizador
+            //tenho que ver como vou fazer ainda isso
+            //talvez um menu para dar a opcao de listar as usermade ou as automated
         }
+    }
+
+    // CRIAR E ADICIONAR PLAYLIST
+
+    private static void criarPlaylist(User user) {
+        cleanConsole();
+        System.out.println("=== Criar Playlist ===");
+
+        // Solicita o nome da playlist
+        System.out.print("Digite o nome da playlist: ");
+        String playlistName = NewMenu.getScanner().nextLine();
+        cleanConsole();
+
+        Playlist.PlaylistPrivacy privacy;
+
+        // Verifica o plano do utilizador
+        if (user.getPlan() instanceof PremiumTopPlan) {
+            // Permite escolher entre pública e privada
+            System.out.println("Escolha a privacidade da playlist:");
+            System.out.println("1 - Pública");
+            System.out.println("2 - Privada");
+            int privacyOption = Integer.parseInt(NewMenu.getScanner().nextLine());
+            cleanConsole();
+
+            if (privacyOption == 1) {
+                privacy = Playlist.PlaylistPrivacy.PUBLIC;
+            } else if (privacyOption == 2) {
+                privacy = Playlist.PlaylistPrivacy.PRIVATE;
+            } else {
+                System.out.println("Opção inválida. Definindo como privada por padrão.");
+                privacy = Playlist.PlaylistPrivacy.PRIVATE;
+            }
+        } else {
+            // Define automaticamente como privada
+            System.out.println("Utilizadores com plano PREMIUM_BASE só podem criar playlists privadas.");
+            privacy = Playlist.PlaylistPrivacy.PRIVATE;
+        } 
+
+        // Cria a playlist
+        int playlistID = spotifum.getPlaylists().size() + 1;
+        UserMadePlaylist newPlaylist = new UserMadePlaylist(playlistID, playlistName, user, privacy, new LinkedHashMap<>());
+
+        // Adiciona músicas à playlist
+        System.out.println("Adicione músicas à playlist. Digite o ID da música ou 0 para finalizar:");
+        while (true) {
+            System.out.print("ID da música: ");
+            int songID = Integer.parseInt(NewMenu.getScanner().nextLine());
+            if (songID == 0) {
+                break;
+            }
+
+            Song song = spotifum.getSong(songID);
+            if (song != null) {
+                newPlaylist.addSong(song);
+                System.out.println("Música adicionada à playlist!");
+            } else {
+                System.out.println("Erro: Não existe uma música com o ID " + songID + ".");
+            }
+        }
+
+        // Adiciona a playlist à biblioteca do utilizador
+        user.getLibrary().addUserPlaylist(newPlaylist);
+
+        // Adiciona a playlist ao sistema de playlists
+        spotifum.addPlaylist(newPlaylist);
+
+        System.out.println("Playlist criada e adicionada à biblioteca com sucesso!");
+        pauseForKeyPress();
+    }
+
+    // ADICIONAR PLAYLIST
+
+    private static void adicionarPlaylistBiblioteca(User user) {
+        cleanConsole();
+        System.out.println("=== Adicionar Playlist à Biblioteca ===");
+
+        System.out.print("Digite o ID da playlist para adicionar à biblioteca: ");
+        int playlistID = Integer.parseInt(NewMenu.getScanner().nextLine());
+        cleanConsole();
+
+        Playlist playlist = spotifum.getPlaylist(playlistID);
+        if (playlist != null) {
+            // Verifica se a playlist é do tipo UserMadePlaylist
+            if (playlist instanceof UserMadePlaylist) {
+                UserMadePlaylist userMadePlaylist = (UserMadePlaylist) playlist;
+
+                // Verifica se a playlist é pública
+                if (userMadePlaylist.getPrivacy() == Playlist.PlaylistPrivacy.PUBLIC) {
+                    user.getLibrary().addUserPlaylist(userMadePlaylist);
+                    System.out.println("Playlist pública adicionada à biblioteca com sucesso!\n");
+                } else {
+                    System.out.println("Erro: Apenas playlists públicas podem ser adicionadas à biblioteca.\n");
+                }
+            } else {
+                System.out.println("Erro: Apenas playlists do tipo 'UserMadePlaylist' podem ser adicionadas à biblioteca.\n");
+            }
+        } else {
+            System.out.println("Erro: Não existe uma playlist com o ID " + playlistID + ".\n");
+        }
+        pauseForKeyPress();
     }
 
     // FUNCIONALIDADADES
@@ -541,7 +699,6 @@ public class App {
         Song randomSong = (Song) spotifum.getSongs().values().toArray()[randomIndex];
 
         // Toca a música para o utilizador atual
-        System.out.println("Tocando: " + randomSong.getTitle() + " de " + randomSong.getArtist().getName());
         randomSong.play(currentUser);
         pauseForKeyPress();
     }
@@ -550,6 +707,10 @@ public class App {
     // Povoar a base de dados inicial
 
     private static void initializeData() {
+        // Criação do utilizador admin
+        User admin = new User("admin", "admin", "Admin", "admin@gmail.com", "Admin Street", 0, new PremiumBasePlan());
+        spotifum.addUser(admin);
+
         // Criação do artista
         Artist artist = spotifum.getOrCreateArtist("Luan Santana");
     

@@ -171,7 +171,7 @@ public class Song implements Playable {
     }
 
     public String getDescription() {
-        return String.format("%d: %s – %s (%s, %s)", id, title, artist.getName(), genre, getDuration());
+        return String.format("%d: %s – %s, %s (%s, %s)", id, title, artist.getName(), genre, albumTitle, getDuration());
     }
 
     public static Genre stringToGenre(String genreString) {
