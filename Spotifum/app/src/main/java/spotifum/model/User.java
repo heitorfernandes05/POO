@@ -158,7 +158,23 @@ public class User implements Serializable {
         }
     }
 
-    public List<Song> getFavoriteSongs() {
+    public int averageMusicStreams() {
+        if (streams.isEmpty()) {
+            return 0;
+        }
+        HashMap<Song, Integer> songStreams = new HashMap<>();
+        for (Stream stream : streams) {
+            Song song = stream.getSong();
+            songStreams.put(song, songStreams.getOrDefault(song, 0) + 1);
+        }
+        int totalStreams = 0;
+        for (int streamCount : songStreams.values()) {
+            totalStreams += streamCount;
+        }
+        return totalStreams / songStreams.size();
+    }
+
+    public List<Song> getFavoriteSongs(int averageMusicStreams) {
         HashMap<Song,Integer> songsStreams = new HashMap<>();
         for (Stream stream : streams) {
             Song song = stream.getSong();
@@ -167,8 +183,8 @@ public class User implements Serializable {
         List<Song> favoriteSongs = new ArrayList<>();
         songsStreams.entrySet()
             .stream()
+            .filter(entry -> entry.getValue() > averageMusicStreams)
             .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
-            .limit((int) Math.ceil(songsStreams.size() / 2.0))
             .forEach(entry -> favoriteSongs.add(entry.getKey()));
         return favoriteSongs;
     }
