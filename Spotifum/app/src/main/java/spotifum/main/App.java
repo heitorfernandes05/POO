@@ -17,15 +17,14 @@ import java.util.LinkedHashMap;
 
 
 public class App {
-    private static final String DATA_FILE = "spotifum_data.ser"; // Caminho do arquivo de persistência
-    private static Spotifum spotifum; // Instância central do serviço Spotifum
+    private static final String DATA_FILE = "spotifum_data.ser"; 
+    private static Spotifum spotifum; 
 
     public static void main(String[] args) {
         // Carregar os dados ao iniciar
         spotifum = Spotifum.load(DATA_FILE);
-        
+
         cleanConsole();
-        initializeData();
         menuInicial();
     }
 
@@ -44,11 +43,10 @@ public class App {
         menu.setHandler(1, App::menuLogin);
         menu.setHandler(2, App::menuRegister);
 
-        // Adicionar lógica para salvar os dados ao sair
         menu.setHandler(3, () -> {
             System.out.println("Saindo do programa...");
-            spotifum.save(DATA_FILE); // Salvar os dados antes de sair
-            System.exit(0); // Encerrar o programa
+            spotifum.save(DATA_FILE); 
+            System.exit(0); 
         });
 
         menu.run();
