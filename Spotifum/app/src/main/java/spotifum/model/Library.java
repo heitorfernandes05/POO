@@ -1,5 +1,6 @@
 package spotifum.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Library {
@@ -12,9 +13,9 @@ public class Library {
     public Library() {
         this.id = 0;
         this.username = "";
-        this.albums = null;
-        this.userPlaylists = null;
-        this.autoPlaylists = null;
+        this.albums = new ArrayList<>();
+        this.userPlaylists = new ArrayList<>();
+        this.autoPlaylists = new ArrayList<>();
     }
 
     public Library(int id, String username, List<Album> albums, List<UserMadePlaylist> userPlaylists, List<AutomaticallyGeneratedPlaylist> autoPlaylists) {

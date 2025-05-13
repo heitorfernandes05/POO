@@ -577,8 +577,43 @@ public class App {
                 return;
             }
         } else { // Listar playlists para o menu utilizador
-            //tenho que ver como vou fazer ainda isso
-            //talvez um menu para dar a opcao de listar as usermade ou as automated
+            System.out.println("=== Lista de Playlists ===");
+
+            // Listar playlists privadas do utilizador
+            System.out.println("Playlists na Biblioteca:");
+            if (user.getLibrary().getUserPlaylists().isEmpty()) {
+                System.out.println("Nenhuma playlist encontrada.");
+                System.out.println("--------------------------\n");
+            } else {
+                user.getLibrary().getUserPlaylists().forEach(playlist -> {
+                    System.out.println("- Nome: " + playlist.getName() + " (ID: " + playlist.getId() + ")");
+                    System.out.println("  Criador: " + playlist.getUser().getUsername());
+                    System.out.println("  Privacidade: " + playlist.getPrivacy());
+                    System.out.println("  Número de músicas: " + playlist.getSongCount());
+                    System.out.println("  Duração total: " + playlist.getTotalDuration() + " segundos\n");
+                    System.out.println("--------------------------");
+                });
+            }
+        
+            // Listar playlists públicas disponíveis para todos
+            System.out.println("Playlists Públicas:");
+            boolean publicPlaylistsFound = false;
+            for (Playlist playlist : spotifum.getPlaylists().values()) {
+                if (playlist instanceof UserMadePlaylist && playlist.getPrivacy() == Playlist.PlaylistPrivacy.PUBLIC) {
+                    publicPlaylistsFound = true;
+                    System.out.println("- Nome: " + playlist.getName() + " (ID: " + playlist.getId() + ")");
+                    System.out.println("  Criador: " + playlist.getUser().getUsername());
+                    System.out.println("  Número de músicas: " + playlist.getSongCount());
+                    System.out.println("  Duração total: " + playlist.getTotalDuration() + " segundos\n");
+                    System.out.println("--------------------------");
+                }
+            }
+            if (!publicPlaylistsFound) {
+                System.out.println("Nenhuma playlist pública encontrada.\n");
+                System.out.println("--------------------------");
+            }
+        
+            pauseForKeyPress(); 
         }
     }
 
@@ -711,6 +746,11 @@ public class App {
         User admin = new User("admin", "admin", "Admin", "admin@gmail.com", "Admin Street", 0, new PremiumBasePlan());
         spotifum.addUser(admin);
 
+        User quim = new User("quim", "123", "Quim", "quim@gmail.com", "Bouça do Cabo", 0, new PremiumBasePlan());;
+        User henrique = new User("henrique", "123", "Henrique", "hbrito@gmail.com", "Casa do Caralho", 0, new PremiumTopPlan());
+        spotifum.addUser(quim);
+        spotifum.addUser(henrique);
+
         // Criação do artista
         Artist artist = spotifum.getOrCreateArtist("Luan Santana");
     
@@ -718,6 +758,12 @@ public class App {
         int albumID = spotifum.getAlbums().size() + 1;
         Album album = new Album(albumID, "Luan City", artist, "Luan Publisher", 2023);
     
+        // Criação de playlists
+        UserMadePlaylist playlist1 = new UserMadePlaylist(1, "Favoritas do Quim", quim, Playlist.PlaylistPrivacy.PRIVATE, new LinkedHashMap<>());
+        UserMadePlaylist playlist2 = new UserMadePlaylist (2, "Favoritas do Henrique", henrique, Playlist.PlaylistPrivacy.PUBLIC, new LinkedHashMap<>());
+        UserMadePlaylist playlist3 = new UserMadePlaylist (3, "Luan Santana Brabo", henrique, Playlist.PlaylistPrivacy.PUBLIC, new LinkedHashMap<>());
+
+
         // Criação das músicas
         Song song1 = new Song(1, album.getTitle(), "Meio Termo", artist, "Luan Publisher", "Ohhh vida.", "DÓ RÉ MI", Song.Genre.POP, 180, 0);
         Song song2 = new Song(2, album.getTitle(), "Vingança", artist, "Luan Publisher", "Euuu vou pegar todo mundo.", "RÉ RÉ RÉ", Song.Genre.POP, 200, 0);
@@ -728,11 +774,31 @@ public class App {
         album.addSong(song2);
         album.addSong(song3);
     
+        // Adicionar músicas a playlist
+        playlist1.addSong(song1);
+        playlist1.addSong(song2);
+        
+        playlist2.addSong(song3);
+
+        playlist3.addSong(song1);
+        playlist3.addSong(song2);
+        playlist3.addSong(song3);
+
         // Adiciona o álbum e as músicas ao sistema
         spotifum.addAlbum(album);
         spotifum.addSong(song1);
         spotifum.addSong(song2);
         spotifum.addSong(song3);
+
+        // Adiciona as playlists ao sistema
+        spotifum.addPlaylist(playlist1);
+        spotifum.addPlaylist(playlist2);
+        spotifum.addPlaylist(playlist3);
+
+        // Adiciona as playlists às bibliotecas
+        quim.getLibrary().addUserPlaylist(playlist1);
+        henrique.getLibrary().addUserPlaylist(playlist2);
+        henrique.getLibrary().addUserPlaylist(playlist3);
     
         System.out.println("Dados iniciais carregados com sucesso!");
     }
