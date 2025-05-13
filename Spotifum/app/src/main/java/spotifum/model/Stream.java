@@ -2,8 +2,10 @@ package spotifum.model;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.io.Serializable;
 
-public class Stream {
+public class Stream implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private int id;
     private Song song;

@@ -1,6 +1,8 @@
 package spotifum.model;
+import java.io.Serializable;
 
-public abstract class SubscriptionPlan {
+public abstract class SubscriptionPlan implements Serializable {
+    private static final long serialVersionUID = 1L;
     public enum Plan {
         FREE, 
         PREMIUM_BASE, 
