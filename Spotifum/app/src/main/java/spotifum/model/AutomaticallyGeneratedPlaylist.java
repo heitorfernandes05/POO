@@ -1,11 +1,12 @@
 package spotifum.model;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 
 
-public class AutomaticallyGeneratedPlaylist extends Playlist {
-
+public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializable {
+    private static final long serialVersionUID = 1L;
     public enum PlaylistType {
         FAVOURITE_SONGS,
         MAX_TIME_FAVOURITE_SONGS,

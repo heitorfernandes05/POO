@@ -1,7 +1,9 @@
 package spotifum.model;
 
-public class ExplicitSong extends Song{
+import java.io.Serializable;
 
+public class ExplicitSong extends Song implements Serializable{
+    private static final long serialVersionUID = 1L;
     public ExplicitSong() {
         super();
     }

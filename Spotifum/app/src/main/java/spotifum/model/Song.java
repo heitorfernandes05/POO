@@ -2,6 +2,7 @@ package spotifum.model;
 
 import java.io.Serializable;
 
+
 public class Song implements Playable, Serializable {
 
     public enum Genre {

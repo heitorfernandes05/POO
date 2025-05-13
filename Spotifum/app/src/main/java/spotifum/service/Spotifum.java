@@ -158,7 +158,6 @@ public class Spotifum implements Serializable {
     public void save(String filePath) {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filePath))) {
             oos.writeObject(this); 
-            System.out.println("Dados salvos com sucesso em " + filePath);
         } catch (IOException e) {
             System.err.println("Erro ao salvar os dados: " + e.getMessage());
         }
