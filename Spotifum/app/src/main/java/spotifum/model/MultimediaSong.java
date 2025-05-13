@@ -1,6 +1,9 @@
 package spotifum.model;
 
-public class MultimediaSong extends Song{
+import java.io.Serializable;
+
+public class MultimediaSong extends Song implements Serializable{
+    private static final long serialVersionUID = 1L;
     private String multimediaContent;
 
     public MultimediaSong() {

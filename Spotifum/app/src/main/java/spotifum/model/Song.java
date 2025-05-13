@@ -1,11 +1,14 @@
 package spotifum.model;
 
-public class Song implements Playable {
+import java.io.Serializable;
+
+
+public class Song implements Playable, Serializable {
 
     public enum Genre {
         POP, ROCK, JAZZ, CLASSICAL, HIP_HOP, COUNTRY, ELECTRONIC, REGGAE, BLUES, FOLK
     }
-
+    private static final long serialVersionUID = 1L;
     private int id;
     private String albumTitle;
     private String title;
@@ -165,18 +168,13 @@ public class Song implements Playable {
         System.out.println("Music Notation: " + musicNotation);
         System.out.println("Duration: " + getDuration());
 
-        try {
-            Thread.sleep(durationSeconds * 1000L); // Convert to milliseconds
-        } catch (InterruptedException e) {
-            System.out.println("Playback interrupted.");
-        }
-
+        
         Stream newStream = user.generateStream(this);
         user.addStream(newStream);
     }
 
     public String getDescription() {
-        return String.format("%d: %s – %s (%s, %s)", id, title, artist.getName(), genre, getDuration());
+        return String.format("%d: %s – %s, %s (%s, %s)", id, title, artist.getName(), genre, albumTitle, getDuration());
     }
 
     public static Genre stringToGenre(String genreString) {

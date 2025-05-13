@@ -36,7 +36,7 @@ public class NewMenu {
         public boolean validate();
     }
 
-    // Varíável de classe para suportar leitura
+    // Varíavel de classe para suportar leitura
 
     private static Scanner is = new Scanner(System.in);
 
@@ -45,19 +45,21 @@ public class NewMenu {
     private List<String> opcoes;            // Lista de opções
     private List<PreCondition> disponivel;  // Lista de pré-condições
     private List<Handler> handlers;         // Lista de handlers
+    private String titulo;
 
     // Construtor
 
     /**
      * Constructor for objects of class NewMenu
      */
-    public NewMenu(String[] opcoes) {
+    public NewMenu(String[] opcoes, String titulo) {
         this.opcoes = Arrays.asList(opcoes);
+        this.titulo = titulo;
         this.disponivel = new ArrayList<>();
         this.handlers = new ArrayList<>();
-        this.opcoes.forEach(s-> {
-            this.disponivel.add(()->true);
-            this.handlers.add(()->System.out.println("\nATENÇÃO: Opção não implementada!"));
+        this.opcoes.forEach(s -> {
+            this.disponivel.add(() -> true);
+            this.handlers.add(() -> System.out.println("\nATENÇÃO: Opção não implementada!"));
         });
     }
 
@@ -71,13 +73,15 @@ public class NewMenu {
     public void run() {
         int op;
         do {
+            cleanConsole();
+            System.out.println(this.titulo); // Exibe o título do menu
             show();
             op = readOption();
-            if (op == 0) {
-                System.out.println("Saindo do programa...");
-                System.exit(0);
-            }
-            
+            // if (op == 0) {
+            //     System.out.println("A sair...");
+            // } else if (op == -1) {
+            //     System.out.println("Opção inválida! Tente novamente.");
+            // } else
             if (op > 0 && !this.disponivel.get(op - 1).validate()) {
                 System.out.println("Opção indisponível! Tente novamente.");
             } else if (op > 0) {
@@ -115,7 +119,7 @@ public class NewMenu {
             System.out.print(" - ");
             System.out.println(this.disponivel.get(i).validate()?this.opcoes.get(i):"---");
         }
-        System.out.println("0 - Sair");
+        //System.out.println("0 - Sair");
     }
 
     /** Ler uma opção válida */
@@ -140,5 +144,18 @@ public class NewMenu {
 
     public static Scanner getScanner() {
         return is;
+    }
+
+    private static void cleanConsole() {
+        try {
+            if (System.getProperty("os.name").contains("Windows")) {
+                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+            } else {
+                System.out.print("\033[H\033[2J");
+                System.out.flush();
+            }
+        } catch (Exception e) {
+            System.out.println("Não foi possível limpar o console.");
+        }
     }
 }

@@ -4,8 +4,10 @@ import java.util.List;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.io.Serializable;
 
-public class User {
+public class User implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String username;
     private String password;
     private String name;
@@ -14,7 +16,7 @@ public class User {
     private int points;
     private SubscriptionPlan plan;
     private List<Stream> streams;
-
+    private Library library;
 
     public User() {
         this.username = "";
@@ -25,6 +27,7 @@ public class User {
         this.points = 0; 
         this.plan = null;
         this.streams = new ArrayList<>();
+        this.library = new Library();
     }
     
 
@@ -37,6 +40,7 @@ public class User {
         this.points = points;
         this.plan = plan;
         this.streams = new ArrayList<>();
+        this.library = new Library();
     }
 
 
@@ -104,6 +108,14 @@ public class User {
         this.streams = streams;
     }
 
+    public Library getLibrary() {
+        return library;
+    }
+
+    public void setLibrary(Library library) {
+        this.library = library;
+    }
+
     public void addStream(Stream stream) {
         this.streams.add(stream);
     }
@@ -117,8 +129,7 @@ public class User {
         }
         return new Stream(maxId + 1, song, LocalDateTime.now());
     }
-    
-    
+
     public void playContent(String content) {
         if (plan.allowsSkippingBackward()) {
             System.out.println("Playing: " + content);

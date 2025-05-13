@@ -1,9 +1,10 @@
 package spotifum.model;
 
+import java.io.Serializable;
 import java.util.LinkedHashMap;
 
-public class UserMadePlaylist extends Playlist {
-
+public class UserMadePlaylist extends Playlist implements Serializable {
+    private static final long serialVersionUID = 1L;
     public UserMadePlaylist() {
         super();
     }
