@@ -6,6 +6,7 @@ import spotifum.model.Song;
 import spotifum.model.SubscriptionPlan;
 import spotifum.model.User;
 import spotifum.service.Spotifum;
+import spotifum.service.UploadData;
 import spotifum.model.FreePlan;
 import spotifum.model.PremiumBasePlan;
 import spotifum.model.PremiumTopPlan;
@@ -13,6 +14,8 @@ import spotifum.model.Library;
 import spotifum.model.Playlist;
 import spotifum.model.UserMadePlaylist;
 import spotifum.model.AutomaticallyGeneratedPlaylist;
+
+import java.io.File;
 import java.util.LinkedHashMap;
 
 
@@ -21,8 +24,18 @@ public class App {
     private static Spotifum spotifum; 
 
     public static void main(String[] args) {
+
+        
         // Carregar os dados ao iniciar
         spotifum = Spotifum.load(DATA_FILE);
+        
+        String jsonFilePath = App.class.getClassLoader().getResource("Data.json").getPath();
+        File file = new File(jsonFilePath);
+        if (!file.exists()) {
+            System.err.println("JSON file not found at: " + jsonFilePath);
+            return;
+        }
+        UploadData.loadDataFromJson(jsonFilePath, spotifum);
 
         cleanConsole();
         menuInicial();
@@ -177,7 +190,7 @@ public class App {
         String[] opcoesUtilizador = {
             "🎵 Listar Músicas",
             "🎼 Tocar Música Aleatória",
-            "🔙 Voltar"
+            "🔙 Log out"
         };
 
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Menu Utilizador FREE ===");
@@ -197,7 +210,7 @@ public class App {
             "🎵 Listar Músicas",
             "📜 Listar Álbuns existentes",
             "📚 Aceder Biblioteca",
-            "🔙 Voltar"
+            "🔙 Log out"
         };
 
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Menu Utilizador PREMIUM===");
@@ -223,7 +236,7 @@ public class App {
             "➕ Adicionar Playlist pública à biblioteca",
             "❌ Remover Playlist",
             "📋 Listar Playlists da biblioteca",
-            "🔙 Voltar"
+            "🔙 Log out"
         };
 
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Biblioteca BASE ===");
@@ -253,7 +266,7 @@ public class App {
             "👤 Listar Utilizadores",
             "📀 Gerir Álbums",
             "📋 Gerir Playlists",
-            "🔙 Voltar"
+            "🔙 Log out"
         };
 
         NewMenu adminMenu = new NewMenu(opcoesAdmin, "=== Menu Admin ===");

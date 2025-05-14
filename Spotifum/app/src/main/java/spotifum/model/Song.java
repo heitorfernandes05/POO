@@ -179,26 +179,26 @@ public class Song implements Playable, Serializable {
     }
 
     public static Genre stringToGenre(String genreString) {
-        switch (genreString) {
-            case "Pop":
+        switch (genreString.toUpperCase()) {
+            case "POP":
             return Genre.POP;
-            case "Rock":
+            case "ROCK":
             return Genre.ROCK;
-            case "Hip Hop":
+            case "HIP_HOP":
             return Genre.HIP_HOP;
-            case "Jazz":
+            case "JAZZ":
             return Genre.JAZZ;
-            case "Classical":
+            case "CLASSICAL":
             return Genre.CLASSICAL;
-            case "Country":
+            case "COUNTRY":
             return Genre.COUNTRY;
-            case "Electronic":
+            case "ELECTRONIC":
             return Genre.ELECTRONIC;
-            case "Reggae":
+            case "REGGAE":
             return Genre.REGGAE;
-            case "Blues":
+            case "BLUES":
             return Genre.BLUES;
-            case "Folk":
+            case "FOLK":
             return Genre.FOLK;
             default:
             throw new IllegalArgumentException("Unknown genre: " + genreString);
