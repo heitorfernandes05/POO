@@ -254,9 +254,8 @@ public class User implements Serializable {
     @Override
     public User clone() {
         User clonedUser = new User(this.username, this.password, this.name, this.email, this.address, this.points, this.plan);
-        for (Stream stream : this.streams) {
-            clonedUser.addStream(stream.clone());
-        }
+        clonedUser.streams = new ArrayList<>(this.streams); // Clona a lista de streams
+        clonedUser.library = this.library; // Compartilha a mesma instância de Library
         return clonedUser;
     }
 }

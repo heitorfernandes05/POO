@@ -120,6 +120,7 @@ public class Album implements Playable, MusicCollection, Serializable {
     }
 
     public void displayAllSongs() {
+        System.out.println("ID: " + id);
         System.out.println("Album: " + title);
         System.out.println("Artist: " + artist.getName());
         System.out.println("Publisher: " + publisher);
