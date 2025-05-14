@@ -115,8 +115,8 @@ public class Album implements Playable, MusicCollection, Serializable {
     }
 
     public String getDescription() {
-        return String.format("Título: %s\nArtista: %s\nEditora: %s\nAno: %d", 
-            title, artist.getName(), publisher, year);
+        return String.format("ID: %d\nTítulo: %s\nArtista: %s\nEditora: %s\nAno: %d", 
+            id, title, artist.getName(), publisher, year);
     }
 
     public void displayAllSongs() {
