@@ -6,13 +6,20 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 
-
+import spotifum.main.App;
 import spotifum.model.Album;
 import spotifum.model.Artist;
+import spotifum.model.FreePlan;
 import spotifum.model.Playlist;
+import spotifum.model.PremiumBasePlan;
+import spotifum.model.PremiumTopPlan;
 import spotifum.model.Song;
+import spotifum.model.SubscriptionPlan;
 import spotifum.model.User;
 import spotifum.model.UserMadePlaylist;
 
@@ -135,6 +142,42 @@ public class Spotifum implements Serializable {
         return artists;
     }
 
+
+    // Função para buscar álbuns dos users
+    public List<Album> getAlbumsForUser(User user) {
+        if (user.getUsername().equals("admin")) {
+            // Retorna todos os álbuns do sistema
+            return new ArrayList<>(albums.values());
+        } else {
+            // Retorna os álbuns da biblioteca do usuário
+            return user.getLibrary().getAlbums();
+        }
+    }
+
+
+    // Função para buscar playlists dos users
+
+    public List<Playlist> getPlaylistsForUser(User user) {
+        List<Playlist> playlistsForUser = new ArrayList<>();
+    
+        if (user.getUsername().equals("admin")) {
+            // Retorna todas as playlists do sistema
+            playlistsForUser.addAll(playlists.values());
+        } else {
+            // Adiciona playlists privadas do usuário
+            playlistsForUser.addAll(user.getLibrary().getUserPlaylists());
+    
+            // Adiciona playlists públicas disponíveis para todos
+            playlists.values().stream()
+                .filter(playlist -> playlist instanceof UserMadePlaylist && playlist.getPrivacy() == Playlist.PlaylistPrivacy.PUBLIC)
+                .forEach(playlistsForUser::add);
+        }
+    
+        return playlistsForUser;
+    }
+
+
+    
     public Artist getOrCreateArtist(String artistName) {
         // Verifica se o artista já existe
         Artist existingArtist = artists.values().stream()
@@ -172,4 +215,314 @@ public class Spotifum implements Serializable {
             return new Spotifum();
         }
     }
+
+
+    // FUNÇÃO PARA VALIDAR OS INPUTS
+    public static void validateInputNotEmpty(String input) throws IllegalArgumentException {
+        if (input == null || input.trim().isEmpty()) {
+            throw new IllegalArgumentException("Erro: Entrada vazia. Por favor, insira um valor válido.");
+        }
+    }
+
+
+
+    // FUNÇÃO PARA REALIZAR O LOGIN
+
+    public void realizarLogin(String username, String password) throws IllegalArgumentException {
+        if (username.equals("admin") && password.equals("admin")) {
+            App.menuAdmin();
+            return;
+        }
+
+        User user = this.getUser(username);
+        if (user == null) {
+            throw new IllegalArgumentException("Erro: Nome de utilizador não encontrado.");
+        }
+
+        if (!user.getPassword().equals(password)) {
+            throw new IllegalArgumentException("Erro: Palavra-passe inválida.");
+        }
+
+        // Verifica o tipo de subscrição do utilizador e redireciona para o menu correspondente
+        SubscriptionPlan plan = user.getPlan();
+        if (plan instanceof FreePlan) {
+            App.menuUtilizadorFree(user);
+        } else if (plan instanceof PremiumBasePlan) {
+            App.menuUtilizadorPremium(user);
+        } else if (plan instanceof PremiumTopPlan) {
+            App.menuUtilizadorPremium(user);
+        } else {
+            throw new IllegalArgumentException("Erro: Tipo de subscrição desconhecido.");
+        }
+    }
+
+
+    // FUNCÃO PARA REALIZAR O REGISTO
+
+    public void registerUser(String username, String password, String email, String address, String planString) {
+        if (users.containsKey(username)) {
+            throw new IllegalArgumentException("Erro: O nome de utilizador '" + username + "' já existe.");
+        }
+    
+        SubscriptionPlan plan;
+        switch (planString.toUpperCase()) {
+            case "PREMIUM_BASE":
+                plan = new PremiumBasePlan();
+                break;
+            case "PREMIUM_TOP":
+                plan = new PremiumTopPlan();
+                break;
+            case "FREE":
+                plan = new FreePlan();
+                break;
+            default:
+                throw new IllegalArgumentException("Plano inválido ou não especificado. Usando plano padrão: FREE.");
+        }
+    
+        User newUser = new User(username, password, username, email, address, 0, plan);
+        addUser(newUser); // Adiciona o usuário ao sistema
+    }
+
+
+    // FUNÇÃO PARA TOCAR MÚSICA ALEATÓRIA
+
+    public Song playRandomSong(User user) {
+        if (songs.isEmpty()) {
+            throw new IllegalStateException("Nenhuma música encontrada no sistema.");
+        }
+    
+        // Seleciona uma música aleatória
+        int randomIndex = (int) (Math.random() * songs.size());
+        return (Song) songs.values().toArray()[randomIndex];
+    }
+
+
+    // FUNÇÃO PARA ADICIONAR ALBUM A UMA BIBLIOTECA
+    public void addAlbumToLibrary(User user, int albumID) throws IllegalArgumentException {
+        Album album = getAlbum(albumID); // Obtém o álbum pelo ID
+        if (album == null) {
+            throw new IllegalArgumentException("Erro: Não existe um álbum com o ID " + albumID + ".");
+        }
+    
+        // Adiciona o álbum à biblioteca do usuário
+        user.getLibrary().addAlbum(album);
+    }
+
+
+    // FUNÇÃO PARA REMOVER ALBUM DO SISTEMA
+    
+    public void removeAlbumFromSystem(int albumID) throws IllegalArgumentException {
+        Album album = getAlbum(albumID); // Obtém o álbum pelo ID
+        if (album == null) {
+            throw new IllegalArgumentException("Erro: Não existe um álbum com o ID " + albumID + ".");
+        }
+
+        // Remove todas as músicas associadas ao álbum
+        album.getSongs().values().forEach(song -> removeSong(song.getId()));
+
+        // Remove o álbum do sistema
+        removeAlbum(albumID);
+    }
+
+
+    // FUNÇÃO PARA REMOVER ALBUM DA BIBLIOTECA
+
+    public void removeAlbumFromLibrary(User user, int albumID) throws IllegalArgumentException {
+        Album album = user.getLibrary().getAlbums().stream()
+                .filter(a -> a.getId() == albumID)
+                .findFirst()
+                .orElse(null);
+    
+        if (album == null) {
+            throw new IllegalArgumentException("Erro: Não existe um álbum com o ID " + albumID + " na sua biblioteca.");
+        }
+    
+        // Remove o álbum da biblioteca do usuário
+        user.getLibrary().removeAlbum(album);
+    }
+
+
+    // FUNÇÃO PARA CRIAR PLAYLISTS
+
+    public void createPlaylist(User user, String playlistName, Playlist.PlaylistPrivacy privacy, List<Integer> songIDs) {
+        int playlistID = playlists.size() + 1; // Gera o próximo ID disponível
+        UserMadePlaylist newPlaylist = new UserMadePlaylist(playlistID, playlistName, user, privacy, new LinkedHashMap<>());
+
+        // Adiciona as músicas à playlist
+        for (int songID : songIDs) {
+            Song song = getSong(songID);
+            if (song != null) {
+                newPlaylist.addSong(song);
+            } else {
+                throw new IllegalArgumentException("Erro: Não existe uma música com o ID " + songID + ".");
+            }
+        }
+
+        // Adiciona a playlist à biblioteca do usuário
+        user.getLibrary().addUserPlaylist(newPlaylist);
+
+        // Adiciona a playlist ao sistema
+        addPlaylist(newPlaylist);
+    }
+
+
+    // ADICIONAR PLAYLIST A BIBLIOTECA
+
+    public void addPlaylistToLibrary(User user, int playlistID) throws IllegalArgumentException {
+        Playlist playlist = getPlaylist(playlistID); // Obtém a playlist pelo ID
+        if (playlist == null) {
+            throw new IllegalArgumentException("Erro: Não existe uma playlist com o ID " + playlistID + ".");
+        }
+    
+        // Verifica se a playlist é do tipo UserMadePlaylist
+        if (!(playlist instanceof UserMadePlaylist)) {
+            throw new IllegalArgumentException("Erro: Apenas playlists do tipo 'UserMadePlaylist' podem ser adicionadas à biblioteca.");
+        }
+    
+        UserMadePlaylist userMadePlaylist = (UserMadePlaylist) playlist;
+    
+        // Verifica se a playlist é pública
+        if (userMadePlaylist.getPrivacy() != Playlist.PlaylistPrivacy.PUBLIC) {
+            throw new IllegalArgumentException("Erro: Apenas playlists públicas podem ser adicionadas à biblioteca.");
+        }
+    
+        // Adiciona a playlist à biblioteca do usuário
+        user.getLibrary().addUserPlaylist(userMadePlaylist);
+    }
+
+
+    // FUNÇÃO PARA REMOVER PLAYLIST DO SISTEMA
+
+    public void removePlaylistFromSystem(int playlistID) throws IllegalArgumentException {
+        Playlist playlist = getPlaylist(playlistID); // Obtém a playlist pelo ID
+        if (playlist == null) {
+            throw new IllegalArgumentException("Erro: Não existe uma playlist com o ID " + playlistID + ".");
+        }
+    
+        // Remove a playlist do sistema
+        removePlaylist(playlistID);
+    
+        // Remove a playlist das bibliotecas dos usuários
+        users.values().forEach(user -> 
+            user.getLibrary().getUserPlaylists().removeIf(p -> p.getId() == playlistID)
+        );
+    }
+
+    
+    // FUNÇÃO PARA ADICIONAR MUSICA A PLAYLIST
+
+    public void addSongToPlaylist(User user, int playlistID, int songID) throws IllegalArgumentException {
+        Playlist genericPlaylist = getPlaylist(playlistID);
+    
+        // Verifica se a playlist existe e é do tipo UserMadePlaylist
+        if (!(genericPlaylist instanceof UserMadePlaylist)) {
+            throw new IllegalArgumentException("Erro: Apenas playlists criadas manualmente pelo utilizador podem ser selecionadas.");
+        }
+    
+        UserMadePlaylist playlist = (UserMadePlaylist) genericPlaylist;
+    
+        // Verifica se a playlist pertence ao usuário atual
+        if (!playlist.getUser().getUsername().equals(user.getUsername())) {
+            throw new IllegalArgumentException("Erro: A playlist selecionada não pertence ao utilizador atual.");
+        }
+    
+        // Verifica se a música existe
+        Song song = getSong(songID);
+        if (song == null) {
+            throw new IllegalArgumentException("Erro: Não existe uma música com o ID " + songID + ".");
+        }
+    
+        // Adiciona a música à playlist
+        playlist.addSong(song);
+    }
+
+
+    // FUNÇÃO QUE REMOVE MUSICAS DA PLAYLIST
+    public void removeSongFromPlaylist(User user, int playlistID, int songID) throws IllegalArgumentException {
+        Playlist genericPlaylist = getPlaylist(playlistID);
+    
+        // Verifica se a playlist existe e é do tipo UserMadePlaylist
+        if (!(genericPlaylist instanceof UserMadePlaylist)) {
+            throw new IllegalArgumentException("Erro: Apenas playlists criadas manualmente pelo utilizador podem ser selecionadas.");
+        }
+    
+        UserMadePlaylist playlist = (UserMadePlaylist) genericPlaylist;
+    
+        // Verifica se a playlist pertence ao usuário atual
+        if (!playlist.getUser().getUsername().equals(user.getUsername())) {
+            throw new IllegalArgumentException("Erro: A playlist selecionada não pertence ao utilizador atual.");
+        }
+    
+        // Verifica se a música existe na playlist
+        Song song = playlist.getSong(songID);
+        if (song == null) {
+            throw new IllegalArgumentException("Erro: Não existe uma música com o ID " + songID + " na playlist selecionada.");
+        }
+    
+        // Remove a música da playlist
+        playlist.removeSong(songID);
+    }
+
+
+    // FUNÇÃO PARA REMOVER UTILIZADOR
+    public void removeUserByUsername(String username) throws IllegalArgumentException {
+        validateInputNotEmpty(username); // Valida se o input não está vazio
+    
+        if (!users.containsKey(username)) {
+            throw new IllegalArgumentException("Erro: Utilizador '" + username + "' não encontrado.");
+        }
+    
+        // Remove o usuário do sistema
+        users.remove(username);
+    }
+    
+
+    // FUNÇÃO PARA ADICIONAR MUSICA A ALBUM
+    public void addSongToAlbum(int albumID, String songName, String artistName, String publisher, String lyrics, String musicNotation, String genreString, int duration) throws IllegalArgumentException {
+
+        Album album = getAlbum(albumID); // Obtém o álbum pelo ID
+        if (album == null) {
+            throw new IllegalArgumentException("Erro: Álbum com ID " + albumID + " não encontrado.");
+        }
+    
+        // Obtém ou cria o artista
+        Artist artist = getOrCreateArtist(artistName);
+    
+        // Converte o gênero para o enum
+        Song.Genre genre;
+        try {
+            genre = Song.Genre.valueOf(genreString.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Erro: Gênero inválido. Por favor, insira um gênero válido.");
+        }
+    
+        // Cria a nova música
+        int songID = songs.size() + 1; // Gera o próximo ID disponível
+        Song song = new Song(songID, album.getTitle(), songName, artist, publisher, lyrics, musicNotation, genre, duration, 0);
+    
+        // Adiciona a música ao álbum e ao sistema
+        album.addSong(song);
+        addSong(song);
+    }
+
+
+    // FUNÇÃO PARA CRIAR ALBUM
+    public void createAlbum(String title, String artistName, String publisher, int year) throws IllegalArgumentException {
+        if (year <= 0) {
+            throw new IllegalArgumentException("Erro: Ano de lançamento inválido. Por favor, insira um ano válido.");
+        }
+    
+        // Obtém ou cria o artista
+        Artist artist = getOrCreateArtist(artistName);
+    
+        // Gera o próximo ID disponível para o álbum
+        int albumID = albums.size() + 1;
+    
+        // Cria o novo álbum
+        Album newAlbum = new Album(albumID, title, artist, publisher, year);
+    
+        // Adiciona o álbum ao sistema
+        addAlbum(newAlbum);
+    }
+
 }
