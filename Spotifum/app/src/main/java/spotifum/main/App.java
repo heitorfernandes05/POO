@@ -3,6 +3,7 @@ package spotifum.main;
 import spotifum.model.Album;
 import spotifum.model.Artist;
 import spotifum.model.Song;
+import spotifum.model.Statistics;
 import spotifum.model.SubscriptionPlan;
 import spotifum.model.User;
 import spotifum.service.Spotifum;
@@ -437,7 +438,7 @@ public class App {
             "👤 Listar Utilizadores",
             "❌ Remover Utilizadores",
             "📀 Gerir Álbums",
-            "📋 Gerir Playlists",
+            "📊 Estatísticas",
             "🔙 Log out"
         };
 
@@ -448,7 +449,8 @@ public class App {
         adminMenu.setHandler(3, App::listarUtilizadores);
         adminMenu.setHandler(4, App::removerUtilizadores);
         adminMenu.setHandler(5, App::menuAlbum);
-        adminMenu.setHandler(6, App::menuInicial);
+        adminMenu.setHandler(6, App::menuEstatisticas);
+        adminMenu.setHandler(7, App::menuInicial);
 
         adminMenu.run();
     }
@@ -927,6 +929,70 @@ public class App {
         }
     
         pauseForKeyPress();
+    }
+
+    // ESTATÍSTICAS
+
+    public static void menuEstatisticas() {
+        cleanConsole();
+        String[] opcoesEstatisticas = {
+            "1️⃣ Música mais reproduzida",
+            "2️⃣ Intérprete mais escutado",
+            "3️⃣ Utilizador que mais músicas ouviu",
+            "4️⃣ Utilizador com mais pontos",
+            "5️⃣ Tipo de música mais reproduzida",
+            "6️⃣ Quantidade de playlists públicas",
+            "7️⃣ Utilizador com mais playlists",
+            "🔙 Voltar"
+        };
+
+        NewMenu estatisticasMenu = new NewMenu(opcoesEstatisticas, "=== Estatísticas ===");
+
+        estatisticasMenu.setHandler(1, () -> {
+            Song song = Statistics.query1(new ArrayList<>(spotifum.getSongs().values()));
+            System.out.println("Música mais reproduzida: " + (song != null ? song.getTitle() : "Nenhuma música encontrada."));
+            pauseForKeyPress();
+        });
+
+        estatisticasMenu.setHandler(2, () -> {
+            Artist artist = Statistics.query2(new ArrayList<>(spotifum.getSongs().values()));
+            System.out.println("Intérprete mais escutado: " + (artist != null ? artist.getName() : "Nenhum intérprete encontrado."));
+            pauseForKeyPress();
+        });
+
+        estatisticasMenu.setHandler(3, () -> {
+            User user = Statistics.query3(new ArrayList<>(spotifum.getUsers().values()), null, null);
+            System.out.println("Utilizador que mais músicas ouviu: " + (user != null ? user.getUsername() : "Nenhum utilizador encontrado."));
+            pauseForKeyPress();
+        });
+
+        estatisticasMenu.setHandler(4, () -> {
+            User user = Statistics.query4(new ArrayList<>(spotifum.getUsers().values()));
+            System.out.println("Utilizador com mais pontos: " + (user != null ? user.getUsername() : "Nenhum utilizador encontrado."));
+            pauseForKeyPress();
+        });
+
+        estatisticasMenu.setHandler(5, () -> {
+            String genre = Statistics.query5(new ArrayList<>(spotifum.getSongs().values()));
+            System.out.println("Tipo de música mais reproduzida: " + (genre != null ? genre : "Nenhum tipo encontrado."));
+            pauseForKeyPress();
+        });
+
+        estatisticasMenu.setHandler(6, () -> {
+            long count = Statistics.query6(new ArrayList<>(spotifum.getPlaylists().values()));
+            System.out.println("Quantidade de playlists públicas: " + count);
+            pauseForKeyPress();
+        });
+
+        estatisticasMenu.setHandler(7, () -> {
+            User user = Statistics.query7(spotifum);
+            System.out.println("Utilizador com mais playlists: " + (user != null ? user.getUsername() : "Nenhum utilizador encontrado."));
+            pauseForKeyPress();
+        });
+
+        estatisticasMenu.setHandler(8, App::menuAdmin);
+
+        estatisticasMenu.run();
     }
 
     // FUNCIONALIDADADES
