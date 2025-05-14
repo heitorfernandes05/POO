@@ -11,10 +11,10 @@ public class Statistics {
 
     // 1. Qual é a música mais reproduzida
     public static Song query1(List<Song> songs) {
-        return songs.stream()
+    return songs.stream()
                 .max(Comparator.comparingInt(Song::getPlayCount))
                 .orElse(null);
-    }
+}
 
     // 2. Qual é o intérprete mais escutado
     public static Artist query2(List<Song> songs) {
@@ -56,9 +56,7 @@ public class Statistics {
     // 6. Quantas playlists públicas existem
     public static long query6(List<Playlist> playlists) {
     return playlists.stream()
-        .filter(playlist -> {
-            return playlist.getPrivacy() == PlaylistPrivacy.PUBLIC;
-        })
+        .filter(playlist -> playlist.getPrivacy() == Playlist.PlaylistPrivacy.PUBLIC)
         .count();
     }
 

@@ -936,13 +936,13 @@ public class App {
     public static void menuEstatisticas() {
         cleanConsole();
         String[] opcoesEstatisticas = {
-            "1️⃣ Música mais reproduzida",
-            "2️⃣ Intérprete mais escutado",
-            "3️⃣ Utilizador que mais músicas ouviu",
-            "4️⃣ Utilizador com mais pontos",
-            "5️⃣ Tipo de música mais reproduzida",
-            "6️⃣ Quantidade de playlists públicas",
-            "7️⃣ Utilizador com mais playlists",
+            "Música mais reproduzida",
+            "Intérprete mais escutado",
+            "Utilizador que mais músicas ouviu",
+            "Utilizador com mais pontos",
+            "Tipo de música mais reproduzida",
+            "Quantidade de playlists públicas",
+            "Utilizador com mais playlists",
             "🔙 Voltar"
         };
 
