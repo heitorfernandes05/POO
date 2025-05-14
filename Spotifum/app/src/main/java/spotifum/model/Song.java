@@ -175,7 +175,7 @@ public class Song implements Playable, Serializable {
     }
 
     public String getDescription() {
-        return String.format("%d: %s – %s, %s (%s, %s)", id, title, artist.getName(), genre, albumTitle, getDuration());
+        return String.format("%d: %s – %s, %s (%s, %s)", id, title, artist.getName(),  albumTitle, genreToString(genre), getDuration());
     }
 
     public static Genre stringToGenre(String genreString) {

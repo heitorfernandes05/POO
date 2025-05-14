@@ -37,7 +37,7 @@ public class ExplicitSong extends Song implements Serializable{
 
     @Override
     public String getDescription() {
-        return String.format("%d: %s – %s (%s, %s) (Explicit)", getId(), getTitle(), getArtist(), getGenre(), getDuration());
+        return String.format("%d: %s – %s, %s (%s, %s) (Explicit)", getId(), getTitle(), getArtist().getName(), getAlbumTitle(), genreToString(getGenre()), getDuration());
     }
 
     @Override

@@ -51,7 +51,7 @@ public class MultimediaSong extends Song implements Serializable{
 
     @Override
     public String getDescription() {
-        return String.format("%d: %s – %s (%s, %s) (Multimedia)", getId(), getTitle(), getArtist(), getGenre(), getDuration());
+        return String.format("%d: %s – %s, %s (%s, %s) (Multimedia)", getId(), getTitle(), getArtist().getName(), getAlbumTitle(), genreToString(getGenre()), getDuration());
     }
 
     @Override

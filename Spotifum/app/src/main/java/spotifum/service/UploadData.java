@@ -1,13 +1,23 @@
 package spotifum.service;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import spotifum.model.*;
-
 import java.io.FileReader;
 import java.io.IOException;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import spotifum.model.Album;
+import spotifum.model.Artist;
+import spotifum.model.ExplicitSong;
+import spotifum.model.FreePlan;
+import spotifum.model.MultimediaSong;
+import spotifum.model.PremiumBasePlan;
+import spotifum.model.PremiumTopPlan;
+import spotifum.model.Song;
+import spotifum.model.SubscriptionPlan;
+import spotifum.model.User;
 
 public class UploadData {
 
