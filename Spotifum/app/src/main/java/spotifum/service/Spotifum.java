@@ -154,6 +154,7 @@ public class Spotifum implements Serializable {
         return newArtist; // Retorna o novo artista
     }
 
+
     // Método para salvar os dados em um arquivo
     public void save(String filePath) {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filePath))) {

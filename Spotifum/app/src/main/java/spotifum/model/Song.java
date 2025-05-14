@@ -8,6 +8,7 @@ public class Song implements Playable, Serializable {
     public enum Genre {
         POP, ROCK, JAZZ, CLASSICAL, HIP_HOP, COUNTRY, ELECTRONIC, REGGAE, BLUES, FOLK
     }
+
     private static final long serialVersionUID = 1L;
     private int id;
     private String albumTitle;
@@ -178,29 +179,59 @@ public class Song implements Playable, Serializable {
     }
 
     public static Genre stringToGenre(String genreString) {
-        switch (genreString.toUpperCase()) {
-            case "POP":
-                return Genre.POP;
-            case "ROCK":
-                return Genre.ROCK;
-            case "JAZZ":
-                return Genre.JAZZ;
-            case "CLASSICAL":
-                return Genre.CLASSICAL;
-            case "HIP_HOP":
-                return Genre.HIP_HOP;
-            case "COUNTRY":
-                return Genre.COUNTRY;
-            case "ELECTRONIC":
-                return Genre.ELECTRONIC;
-            case "REGGAE":
-                return Genre.REGGAE;
-            case "BLUES":
-                return Genre.BLUES;
-            case "FOLK":
-                return Genre.FOLK;
+        switch (genreString) {
+            case "Pop":
+            return Genre.POP;
+            case "Rock":
+            return Genre.ROCK;
+            case "Hip Hop":
+            return Genre.HIP_HOP;
+            case "Jazz":
+            return Genre.JAZZ;
+            case "Classical":
+            return Genre.CLASSICAL;
+            case "Country":
+            return Genre.COUNTRY;
+            case "Electronic":
+            return Genre.ELECTRONIC;
+            case "Reggae":
+            return Genre.REGGAE;
+            case "Blues":
+            return Genre.BLUES;
+            case "Folk":
+            return Genre.FOLK;
             default:
-                throw new IllegalArgumentException("Unknown genre: " + genreString);
+            throw new IllegalArgumentException("Unknown genre: " + genreString);
+        }
+    }
+
+    public static String genreToString(Genre genre) {
+        if (genre == null) {
+            return "Unknown";
+        }
+        switch (genre) {
+            case POP:
+                return "Pop";
+            case ROCK:
+                return "Rock";
+            case JAZZ:
+                return "Jazz";
+            case CLASSICAL:
+                return "Classical";
+            case HIP_HOP:
+                return "Hip Hop";
+            case COUNTRY:
+                return "Country";
+            case ELECTRONIC:
+                return "Electronic";
+            case REGGAE:
+                return "Reggae";
+            case BLUES:
+                return "Blues";
+            case FOLK:
+                return "Folk";
+            default:
+                throw new IllegalArgumentException("Unknown genre: " + genre);
         }
     }
 
