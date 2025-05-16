@@ -11,9 +11,9 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
     private static final long serialVersionUID = 1L;
     public enum PlaylistType {
         FAVOURITE_SONGS,
-        MAX_TIME_FAVOURITE_SONGS,
+        MAX_TIME_PREFERENCES_SONGS,
         MAX_TIME_GENRE_SONGS,
-        EXPLICIT_FAVOURITE_SONGS
+        EXPLICIT_PREFERENCES_SONGS
     }
 
     private PlaylistType playlistType;
@@ -67,15 +67,21 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         return totalDuration;
     }
 
-    public void play(User user) {
+    public List<String> play(User user) {
         if (getSongs().isEmpty()) {
             System.out.println("Playlist is empty.");
-            return;
+            return null;    
         }
-        System.out.println("Playing playlist: " + getName());
+
+        List<String> playlistString = new ArrayList<>();
+        playlistString.add("Playing playlist: " + getName());
         for (Song song : getSongs().values()) {
-            song.play(user);
+            List<String> songString = song.play(user);
+            if (songString != null) {
+                playlistString.addAll(songString);
+            }
         }
+        return playlistString;
     }
 
     public void displayAllSongs() {
@@ -121,7 +127,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         }
         AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
         playlist.setId(id);
-        playlist.setPlaylistType(PlaylistType.MAX_TIME_FAVOURITE_SONGS);
+        playlist.setPlaylistType(PlaylistType.MAX_TIME_PREFERENCES_SONGS);
         playlist.setName((currentTime / 60) + " Minutes of Favourite Songs");
         playlist.setUser(user);
         playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
@@ -169,7 +175,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         }
         AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
         playlist.setId(id);
-        playlist.setPlaylistType(PlaylistType.EXPLICIT_FAVOURITE_SONGS);
+        playlist.setPlaylistType(PlaylistType.EXPLICIT_PREFERENCES_SONGS);
         playlist.setName("Explicit Favourite Songs");
         playlist.setUser(user);
         playlist.setPrivacy(PlaylistPrivacy.PRIVATE);

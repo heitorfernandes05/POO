@@ -16,8 +16,10 @@ import spotifum.model.Playlist;
 import spotifum.model.UserMadePlaylist;
 import spotifum.model.AutomaticallyGeneratedPlaylist;
 
+import java.io.BufferedReader;
 import java.io.File;
-
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -464,14 +466,12 @@ public class App {
         if (spotifum.getSongs().isEmpty()) {
             System.out.println("Nenhuma música encontrada.\n");
             pauseForKeyPress();
-            return;
         } else {
             spotifum.getSongs().forEach((id, song) -> {
                 System.out.println(song.getDescription());
                 System.out.println("--------------------------");
             });
             pauseForKeyPress();
-            return;
         }
     }
 
@@ -484,7 +484,6 @@ public class App {
         if (spotifum.getUsers().isEmpty()) {
             System.out.println("Nenhum utilizador encontrado.\n");
             pauseForKeyPress();
-            return;
         } else {
             spotifum.getUsers().forEach((username, user) -> {
                 System.out.println("Nome de utilizador: " + username);
@@ -496,7 +495,6 @@ public class App {
                 System.out.println("--------------------------");
             });
             pauseForKeyPress();
-            return;
         }
     }
 
@@ -587,7 +585,7 @@ public class App {
         System.out.print("Digite a notação musical: ");
         String musicNotation = NewMenu.getScanner().nextLine().trim();
     
-        System.out.print("Digite o gênero da música: ");
+        System.out.print("Digite o género da música: ");
         String genreString = NewMenu.getScanner().nextLine().trim();
     
         int duration = 0;
@@ -998,21 +996,24 @@ public class App {
     // FUNCIONALIDADADES
 
     public static void tocarMusicaAleatoria(User currentUser) {
-        cleanConsole();
-        System.out.println("=== Tocar Música Aleatória ===");
+        
         try {
-            // Chama a função de Spotifum para obter uma música aleatória
-            Song randomSong = spotifum.playRandomSong(currentUser);
+            while (true) {
+                cleanConsole();
+                System.out.println("=== A Tocar Músicas Em Shuffle ===");
+                Song randomSong = spotifum.playRandomSong();
+                List<String> playOutput = randomSong.play(currentUser);
+                playOutput.forEach(System.out::println);
 
-            // Toca a música para o utilizador atual
-            randomSong.play(currentUser);
-            System.out.println("Tocando: " + randomSong.getTitle() + " por " + randomSong.getArtist().getName());
+                if (!musicInputController(randomSong)) {
+                    break;
+                }
+            }
         } catch (IllegalStateException e) {
             System.out.println(e.getMessage());
         }
-
-        pauseForKeyPress();
     }
+    
 
 
     // Povoar a base de dados inicial
@@ -1089,17 +1090,59 @@ public class App {
                 System.out.print("\033[H\033[2J");
                 System.out.flush();
             }
-        } catch (Exception e) {
-            System.out.println("Não foi possível limpar o console.");
+        } catch (IOException e) {
+            System.out.println("Não foi possível limpar a consola.");
+        } catch (InterruptedException e) {
+            System.out.println("Não foi possível limpar a consola.");
         }
     }
 
     public static void pauseForKeyPress() {
-        System.out.println("Pressione Enter para continuar.");
+        System.out.println("Pressione Enter para voltar ao menu.");
         try {
-            System.in.read(); // Aguarda o usuário pressionar Enter
-        } catch (Exception e) {
+            int key;
+            do {
+                key = System.in.read(); 
+            } while (key != '\n' && key != '\r'); 
+        } catch (IOException e) {
             System.out.println("Erro ao aguardar entrada do usuário.");
         }
     }
+
+    public static boolean musicInputController(Song song) {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String prompt = 
+            "Pressione 'P' + Enter para pular a música.\n" +
+            "Pressione Enter para voltar ao menu.";
+        System.out.println(prompt);
+
+        long songDurationMillis = song.getDurationSeconds() * 1000L; // Convert duration to milliseconds
+        long startTime = System.currentTimeMillis();
+
+        try {
+            while (System.currentTimeMillis() - startTime < songDurationMillis) {
+                if (br.ready()) {
+                    String line = br.readLine();
+                    if (line == null) {
+                        return true; // Continue playing next song
+                    }
+                    line = line.trim();
+                    if (line.equalsIgnoreCase("P")) {
+                        System.out.println("Música pulada.\n");
+                        return true; // Skip to the next song
+                    }
+                    if (line.isEmpty()) {
+                        return false; // Return to the menu
+                    }
+                    System.out.println("Entrada inválida. " + prompt);
+                }
+                Thread.sleep(100); // Small delay to prevent busy-waiting
+            }
+        } catch (IOException | InterruptedException e) {
+            return true; // Continue playing next song in case of error
+        }
+        System.out.println("Música terminou.\n");
+        return true; // Continue playing next song after the duration ends
+    }
+
 }
