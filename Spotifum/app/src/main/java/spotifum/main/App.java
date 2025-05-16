@@ -75,12 +75,12 @@ public class App {
         cleanConsole();
         System.out.println("=== Login ===");
     
-        System.out.print("Nome de utilizador: ");
+        System.out.println("Nome de utilizador: ");
         String username = NewMenu.getScanner().nextLine();
         cleanConsole();
     
         System.out.println("=== Login ===");
-        System.out.print("Palavra-passe: ");
+        System.out.println("Palavra-passe: ");
         String password = NewMenu.getScanner().nextLine();
         cleanConsole();
     
@@ -297,7 +297,7 @@ public class App {
     
         int playlistID;
         while (true) {
-            System.out.print("Digite o ID da Playlist (ou 0 para finalizar): ");
+            System.out.println("Digite o ID da Playlist (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim();
     
             try {
@@ -350,7 +350,7 @@ public class App {
     
         int playlistID;
         while (true) {
-            System.out.print("Digite o ID da Playlist (ou 0 para finalizar): ");
+            System.out.println("Digite o ID da Playlist (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim();
     
             try {
@@ -368,7 +368,7 @@ public class App {
     
         int songID;
         while (true) {
-            System.out.print("Digite o ID da Música para remover (ou 0 para finalizar): ");
+            System.out.println("Digite o ID da Música para remover (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim();
     
             try {
@@ -630,18 +630,18 @@ public class App {
         cleanConsole();
         System.out.println("=== Criar Álbum ===");
     
-        System.out.print("Digite o título do álbum: ");
+        System.out.println("Digite o título do álbum: ");
         String title = NewMenu.getScanner().nextLine().trim();
     
-        System.out.print("Digite o nome do artista: ");
+        System.out.println("Digite o nome do artista: ");
         String artistName = NewMenu.getScanner().nextLine().trim();
     
-        System.out.print("Digite o nome da editora: ");
+        System.out.println("Digite o nome da editora: ");
         String publisher = NewMenu.getScanner().nextLine().trim();
     
         int year = 0;
         while (true) {
-            System.out.print("Digite o ano de lançamento: ");
+            System.out.println("Digite o ano de lançamento: ");
             String input = NewMenu.getScanner().nextLine().trim();
     
             try {
@@ -674,13 +674,20 @@ public class App {
         System.out.println("=== Remover Álbum ===");
     
         while (true) {
-            System.out.print("Digite o ID do álbum para remover (ou 0 para finalizar): ");
+            System.out.println("Digite o ID do álbum para remover (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim();
     
             try {
                 Spotifum.validateInputNotEmpty(input);
                 int albumID = Integer.parseInt(input);
     
+
+
+
+
+
+
+
                 if (albumID == 0) {
                     System.out.println("Operação finalizada.\n");
                     break; // Sai do loop se o usuário digitar 0
@@ -733,7 +740,7 @@ public class App {
         System.out.println("=== Adicionar Álbum à Biblioteca ===");
 
         while (true) {
-            System.out.print("Digite o ID do álbum para adicionar à biblioteca (ou 0 para finalizar): ");
+            System.out.println("Digite o ID do álbum para adicionar à biblioteca (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim(); // Lê a entrada e remove espaços em branco
 
             try {
@@ -786,7 +793,7 @@ public class App {
         System.out.println("=== Remover Playlist ===");
     
         while (true) {
-            System.out.print("Digite o ID da playlist para remover (ou 0 para finalizar): ");
+            System.out.println("Digite o ID da playlist para remover (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim(); // Lê a entrada e remove espaços em branco
     
             try {
@@ -857,7 +864,7 @@ public class App {
                 System.out.println("--------------------------");
             });
             while (true) {
-                System.out.print("Digite o ID de uma playlist para visualizar suas músicas (ou 0 para finalizar): ");
+                System.out.println("Digite o ID de uma playlist para visualizar suas músicas (ou 0 para finalizar): ");
                 String input = NewMenu.getScanner().nextLine().trim();
     
                 try {
@@ -904,7 +911,7 @@ public class App {
         System.out.println("=== Criar Playlist ===");
     
         // Solicita o nome da playlist
-        System.out.print("Digite o nome da playlist: ");
+        System.out.println("Digite o nome da playlist: ");
         String playlistName = NewMenu.getScanner().nextLine().trim();
         cleanConsole();
     
@@ -948,7 +955,7 @@ public class App {
         System.out.println("=== Adicionar Playlist à Biblioteca ===");
     
         while (true) {
-            System.out.print("Digite o ID da playlist para adicionar à biblioteca (ou 0 para finalizar): ");
+            System.out.println("Digite o ID da playlist para adicionar à biblioteca (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim(); // Lê a entrada e remove espaços em branco
     
             try {
