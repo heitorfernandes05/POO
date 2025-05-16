@@ -172,27 +172,27 @@
             "plan": "PREMIUM_TOP"
         },
         {
-            "username": "aurora_fan",
-            "password": "sunmoon",
-            "name": "Leo Vega",
+            "username": "quim",
+            "password": "123",
+            "name": "Quinhe",
             "email": "leo@musicmail.com",
             "address": "Solar Street 42",
             "points": 75,
             "plan": "PREMIUM_BASE"
         },
         {
-            "username": "ninafan",
-            "password": "neon123",
-            "name": "Maya Lumen",
+            "username": "heitor",
+            "password": "123",
+            "name": "Heitore",
             "email": "maya@beats.net",
             "address": "Electric Ave",
             "points": 50,
             "plan": "FREE"
         },
         {
-            "username": "jaxon_stan",
-            "password": "citybeat",
-            "name": "Kai Nova",
+            "username": "henrique",
+            "password": "123",
+            "name": "Henrique",
             "email": "kai@vibes.org",
             "address": "Blue Hill 9",
             "points": 120,

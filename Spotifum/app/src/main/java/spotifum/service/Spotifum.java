@@ -190,7 +190,7 @@ public class Spotifum implements Serializable {
         }
 
         // Caso o artista não exista, cria um novo
-        int nextArtistID = artists.size() + 1; // Gera o próximo ID disponível
+        int nextArtistID = getNextAvailableId(artists); // Gera o próximo ID disponível
         Artist newArtist = new Artist(nextArtistID, artistName, 0); // Supondo que 0 seja a popularidade inicial
         addArtist(newArtist); // Adiciona o novo artista ao HashMap
         System.out.println("Artista '" + artistName + "' adicionado à lista de artistas.\n");
@@ -305,6 +305,11 @@ public class Spotifum implements Serializable {
             throw new IllegalArgumentException("Erro: Não existe um álbum com o ID " + albumID + ".");
         }
     
+        // Verifica se o álbum já está na biblioteca do usuário
+        if (user.getLibrary().getAlbums().contains(album)) {
+            throw new IllegalArgumentException("Erro: O álbum '" + album.getTitle() + "' já está na sua biblioteca.");
+        }
+
         // Adiciona o álbum à biblioteca do usuário
         user.getLibrary().addAlbum(album);
     }
@@ -346,7 +351,7 @@ public class Spotifum implements Serializable {
     // FUNÇÃO PARA CRIAR PLAYLISTS
 
     public void createPlaylist(User user, String playlistName, Playlist.PlaylistPrivacy privacy, List<Integer> songIDs) {
-        int playlistID = playlists.size() + 1; // Gera o próximo ID disponível
+        int playlistID = getNextAvailableId(playlists); // Gera o próximo ID disponível
         UserMadePlaylist newPlaylist = new UserMadePlaylist(playlistID, playlistName, user, privacy, new LinkedHashMap<>());
 
         // Adiciona as músicas à playlist
@@ -498,7 +503,7 @@ public class Spotifum implements Serializable {
         }
     
         // Cria a nova música
-        int songID = songs.size() + 1; // Gera o próximo ID disponível
+        int songID = getNextAvailableId(songs); // Gera o próximo ID disponível
         Song song = new Song(songID, album.getTitle(), songName, artist, publisher, lyrics, musicNotation, genre, duration, 0);
     
         // Adiciona a música ao álbum e ao sistema
@@ -517,13 +522,23 @@ public class Spotifum implements Serializable {
         Artist artist = getOrCreateArtist(artistName);
     
         // Gera o próximo ID disponível para o álbum
-        int albumID = albums.size() + 1;
+        int albumID = getNextAvailableId(albums);
     
         // Cria o novo álbum
         Album newAlbum = new Album(albumID, title, artist, publisher, year);
     
         // Adiciona o álbum ao sistema
         addAlbum(newAlbum);
+    }
+
+
+    // FUNÇÃO PARA ENCONTRAR O PROXIMO ID DISPONÍVEL
+    private int getNextAvailableId(HashMap<Integer, ?> map) {
+        int id = 1; // Começa com o menor ID possível
+        while (map.containsKey(id)) {
+            id++; // Incrementa até encontrar um ID não utilizado
+        }
+        return id;
     }
 
 }
