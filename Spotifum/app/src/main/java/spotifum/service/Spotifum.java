@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Random;
 
 import spotifum.main.App;
 import spotifum.model.Album;
@@ -287,18 +288,32 @@ public class Spotifum implements Serializable {
 
     // FUNÇÃO PARA TOCAR MÚSICA ALEATÓRIA
 
-    public Song playRandomSong(User user) {
-        if (songs.isEmpty()) {
-            throw new IllegalStateException("Nenhuma música encontrada no sistema.");
-        }
-    
-        // Seleciona uma música aleatória
-        int randomIndex = (int) (Math.random() * songs.size());
-        return (Song) songs.values().toArray()[randomIndex];
+    public Song playRandomSong() {
+        if (albums.isEmpty())
+            throw new IllegalStateException("No albums in the system.");
+
+        // 1) Pick a random album
+        List<Album> albumList = new ArrayList<>(albums.values());
+        Random rnd = new Random();
+        Album randomAlbum = albumList.get(rnd.nextInt(albumList.size()));
+
+        // 2) Get the song-ID keys in insertion order
+        LinkedHashMap<Integer, Song> songsMap = randomAlbum.getSongs();
+        List<Integer> songIdList = new ArrayList<>(songsMap.keySet());
+        if (songIdList.isEmpty())
+            throw new IllegalStateException("No songs in album " + randomAlbum.getTitle());
+
+        // 3) Pick a random position in that ID list
+        int songIndex = rnd.nextInt(songIdList.size());
+
+        // 4) Fetch the actual song ID, then lookup the Song by ID
+        int randomSongId = songIdList.get(songIndex);
+        Song randomSong     = songsMap.get(randomSongId);
+
+        return randomSong;
     }
 
 
-    // FUNÇÃO PARA ADICIONAR ALBUM A UMA BIBLIOTECA
     public void addAlbumToLibrary(User user, int albumID) throws IllegalArgumentException {
         Album album = getAlbum(albumID); // Obtém o álbum pelo ID
         if (album == null) {
@@ -314,9 +329,6 @@ public class Spotifum implements Serializable {
         user.getLibrary().addAlbum(album);
     }
 
-
-    // FUNÇÃO PARA REMOVER ALBUM DO SISTEMA
-    
     public void removeAlbumFromSystem(int albumID) throws IllegalArgumentException {
         Album album = getAlbum(albumID); // Obtém o álbum pelo ID
         if (album == null) {

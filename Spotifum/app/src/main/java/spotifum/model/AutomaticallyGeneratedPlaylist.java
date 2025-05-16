@@ -69,15 +69,21 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         return totalDuration;
     }
 
-    public void play(User user) {
+    public List<String> play(User user) {
         if (getSongs().isEmpty()) {
             System.out.println("Playlist is empty.");
-            return;
+            return null;    
         }
-        System.out.println("Playing playlist: " + getName());
+
+        List<String> playlistString = new ArrayList<>();
+        playlistString.add("Playing playlist: " + getName());
         for (Song song : getSongs().values()) {
-            song.play(user);
+            List<String> songString = song.play(user);
+            if (songString != null) {
+                playlistString.addAll(songString);
+            }
         }
+        return playlistString;
     }
 
     public void displayAllSongs() {
