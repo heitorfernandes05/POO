@@ -196,7 +196,7 @@ public class User implements Serializable {
         return favoriteSongs;
     }
 
-    public List<Artist> get10FavoriteArtists() {
+    public List<Artist> getFavoriteArtists() {
         HashMap<Artist,Integer> artistsStreams = new HashMap<>();
         for (Stream stream : streams) {
             Song song = stream.getSong();
@@ -207,13 +207,12 @@ public class User implements Serializable {
         artistsStreams.entrySet()
             .stream()
             .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
-            .limit(10)
             .forEach(entry -> favoriteArtists.add(entry.getKey()));
         return favoriteArtists;
         
     }
 
-    public List<Song.Genre> get10FavoriteGenres() {
+    public List<Song.Genre> getFavoriteGenres() {
         HashMap<Song.Genre,Integer> genresStreams = new HashMap<>();
         for (Stream stream : streams) {
             Song song = stream.getSong();
@@ -224,7 +223,6 @@ public class User implements Serializable {
         genresStreams.entrySet()
             .stream()
             .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
-            .limit(10)
             .forEach(entry -> favoriteGenres.add(entry.getKey()));
         return favoriteGenres;
     }

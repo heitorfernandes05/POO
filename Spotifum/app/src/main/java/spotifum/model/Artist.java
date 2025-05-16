@@ -1,6 +1,10 @@
 package spotifum.model;
 
 import java.io.Serializable;
+import java.util.HashMap;
+import java.util.List;
+import java.util.stream.Collectors;
+import spotifum.service.Spotifum;
 
 public class Artist implements Serializable {
     private int id;
@@ -54,6 +58,13 @@ public class Artist implements Serializable {
         this.streamCount++;
     }
 
+    public List<Song> getSongsFromSpotifum(HashMap<Integer, Song> songs) {
+    // Filtra as músicas que pertencem a este artista
+    return songs.values().stream()
+            .filter(song -> song.getArtist().equals(this)) 
+            .collect(Collectors.toList());
+    }
+    
     @Override
     public String toString() {
         return String.format("Artist{id=%d, name='%s', streamCount=%d}", id, name, streamCount);

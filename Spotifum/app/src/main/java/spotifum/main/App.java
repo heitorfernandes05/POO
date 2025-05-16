@@ -4,22 +4,16 @@ import spotifum.model.Album;
 import spotifum.model.Artist;
 import spotifum.model.Song;
 import spotifum.model.Statistics;
-import spotifum.model.SubscriptionPlan;
 import spotifum.model.User;
 import spotifum.service.Spotifum;
 import spotifum.service.UploadData;
-import spotifum.model.FreePlan;
 import spotifum.model.PremiumBasePlan;
 import spotifum.model.PremiumTopPlan;
-import spotifum.model.Library;
 import spotifum.model.Playlist;
-import spotifum.model.UserMadePlaylist;
-import spotifum.model.AutomaticallyGeneratedPlaylist;
 
 import java.io.File;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 
 
@@ -134,7 +128,6 @@ public class App {
     // MENUS UTILIZADORES
 
     // MENU DO UTILIZADOR FREE
-
     public static void menuUtilizadorFree(User currentUser) {
         cleanConsole();
         String[] opcoesUtilizador = {
@@ -152,8 +145,8 @@ public class App {
         utilizadorMenu.run();
     }
 
-    // MENU DO UTILIZADOR PREMIUM
 
+    // MENU DO UTILIZADOR PREMIUM
     public static void menuUtilizadorPremium(User currentUser) {
         cleanConsole();
         String[] opcoesUtilizador = {
@@ -175,8 +168,8 @@ public class App {
         utilizadorMenu.run();
     }
 
-    // MENU DA BIBLIOTECA BASE
 
+    // MENU DA BIBLIOTECA BASE
     public static void biblioteca(User user){
         cleanConsole();
         String[] opcoesUtilizador = {
@@ -199,18 +192,14 @@ public class App {
         utilizadorMenu.run();
     }
 
-    // MENU GESTÃO DE ÁLBUNS
 
+    // MENU GESTÃO DE ÁLBUNS
     public static void gerirAlbuns(User user){
         cleanConsole();
         String[] opcoesUtilizador = {
             "➕ Adicionar Álbum",
             "❌ Remover Álbum",
             "📜 Listar Álbuns da biblioteca",
-            "📝 Criar e adicionar Playlist",
-            "➕ Adicionar Playlist pública à biblioteca",
-            "❌ Remover Playlist",
-            "📋 Listar Playlists da biblioteca",
             "🔙 Log out"
         };
 
@@ -224,15 +213,15 @@ public class App {
         utilizadorMenu.run();
     }
 
-    // MENU DE GESTÃO DAS PLAYLISTS PREMIUM_BASE
 
+    // MENU DE GESTÃO DAS PLAYLISTS PREMIUM_BASE
     public static void gerirPlaylistsBase(User user){
         cleanConsole();
         String[] opcoesUtilizador = {
             "📝 Criar e adicionar Playlist",
             "➕ Adicionar Playlist pública à biblioteca",
-            "❌ Remover Playlist",
             "📋 Listar Playlists da biblioteca",
+            "❌ Remover Playlist",
             "🔙 Voltar"
         };
 
@@ -240,8 +229,8 @@ public class App {
 
         utilizadorMenu.setHandler(1, () -> criarPlaylist(user));
         utilizadorMenu.setHandler(2, () -> adicionarPlaylistBiblioteca(user));
-        utilizadorMenu.setHandler(3, () -> removerPlaylist(user));
-        utilizadorMenu.setHandler(4, () -> listarPlaylistsBiblioteca(user));
+        utilizadorMenu.setHandler(3, () -> listarPlaylistsBiblioteca(user));
+        utilizadorMenu.setHandler(4, () -> removerPlaylist(user));
         utilizadorMenu.setHandler(5, () -> biblioteca(user));
 
         utilizadorMenu.run();
@@ -274,7 +263,6 @@ public class App {
 
 
     // MENU DE GESTÃO DAS PLAYLISTS CRIADAS PELO UTILIZADOR
-
     public static void gerirUserMade(User user){
         cleanConsole();
         String[] opcoesUtilizador = {
@@ -294,8 +282,8 @@ public class App {
         utilizadorMenu.run();
     }
 
-    // ADICIONAR MÚSICA À PLAYLIST
 
+    // ADICIONAR MÚSICA À PLAYLIST
     public static void adicionarMusicaPlaylist(User user) {
         cleanConsole();
         System.out.println("=== Adicionar Música à Playlist ===");
@@ -349,7 +337,6 @@ public class App {
 
 
     // REMOVER MÚSICA DA PLAYLIST
-
     public static void removerMusicaPlaylist(User user) {
         cleanConsole();
         System.out.println("=== Remover Música da Playlist ===");
@@ -403,7 +390,6 @@ public class App {
 
 
     // MENU DE GESTÃO DAS PLAYLISTS GERADAS AUTOMATICAMENTE
-
     public static void gerirAutomatically(User user){
         cleanConsole();
         String[] opcoesUtilizador = {
@@ -429,7 +415,6 @@ public class App {
 
 
     // MENU DO ADMINISTRADOR
-
     public static void menuAdmin() {
         cleanConsole();
         String[] opcoesAdmin = {
@@ -457,7 +442,6 @@ public class App {
 
 
     // LISTAR MÚSICAS
-
     public static void listarMusicas() {
         cleanConsole();
         System.out.println("=== Lista de Músicas ===");
@@ -477,7 +461,6 @@ public class App {
 
 
     // LISTAR UTILIZADORES
-
     public static void listarUtilizadores() {
         cleanConsole();
         System.out.println("=== Lista de Utilizadores ===");
@@ -502,7 +485,6 @@ public class App {
 
 
     // REMOVER UTILIZADORES
-
     public static void removerUtilizadores() {
         cleanConsole();
         System.out.println("=== Remover Utilizadores ===");
@@ -527,8 +509,8 @@ public class App {
         pauseForKeyPress();
     }
 
-    // MENU DE GESTÃO DE ÁLBUNS
 
+    // MENU DE GESTÃO DE ÁLBUNS
     public static void menuAlbum() {
         cleanConsole();
         String[] opcoesAlbum = {
@@ -553,7 +535,6 @@ public class App {
 
 
     // ADICIONAR MÚSICA A ÁLBUM
-
     public static void adicionarMusicaAlbum() {
         cleanConsole();
         System.out.println("=== Adicionar Música a Álbum ===");
@@ -617,7 +598,6 @@ public class App {
 
 
     // CRIAR ÁLBUM
-
     public static void criarAlbum() {
         cleanConsole();
         System.out.println("=== Criar Álbum ===");
@@ -661,7 +641,6 @@ public class App {
 
 
     // REMOVER ÁLBUM
-
     public static void removerAlbum(User user) {
         cleanConsole();
         System.out.println("=== Remover Álbum ===");
@@ -700,7 +679,6 @@ public class App {
     
 
     // LISTAR ÁLBUNS
-
     public static void listarAlbunsBiblioteca(User user) {
         cleanConsole();
         System.out.println("=== Lista de Álbuns ===");
@@ -722,7 +700,6 @@ public class App {
 
 
     // ADICIONAR ÁLBUM À BIBLIOTECA
-
     public static void adicionarAlbumBiblioteca(User user) {
         cleanConsole();
         System.out.println("=== Adicionar Álbum à Biblioteca ===");
@@ -753,26 +730,26 @@ public class App {
         pauseForKeyPress();
     }
 
-    // MENU DE GESTÃO DE PLAYLISTS
 
-    public static void menuPlaylistAdmin() {
-        cleanConsole();
-        String[] opcoesPlaylist = {
-            "❌ Remover Playlist",
-            "📜 Listar Playlists",
-            "🔙 Voltar"
-        };
+    // // MENU DE GESTÃO DE PLAYLISTS
+    // public static void menuPlaylistAdmin() {
+    //     cleanConsole();
+    //     String[] opcoesPlaylist = {
+    //         "❌ Remover Playlist",
+    //         "📜 Listar Playlists",
+    //         "🔙 Voltar"
+    //     };
 
-        NewMenu playlistMenu = new NewMenu(opcoesPlaylist, "=== Menu Playlist ===");
+    //     NewMenu playlistMenu = new NewMenu(opcoesPlaylist, "=== Menu Playlist ===");
 
-        User admin = spotifum.getUser("admin");
+    //     User admin = spotifum.getUser("admin");
 
-        playlistMenu.setHandler(1, () -> removerPlaylist (admin));
-        playlistMenu.setHandler(2, () -> listarPlaylistsBiblioteca(admin));
-        playlistMenu.setHandler(3, App::menuAdmin);
+    //     playlistMenu.setHandler(1, () -> removerPlaylist (admin));
+    //     playlistMenu.setHandler(2, () -> listarPlaylistsBiblioteca(admin));
+    //     playlistMenu.setHandler(3, App::menuAdmin);
 
-        playlistMenu.run();
-    }
+    //     playlistMenu.run();
+    // }
 
 
     // REMOVER PLAYLIST
@@ -808,7 +785,6 @@ public class App {
 
 
     // LISTAR AS PLAYLISTS DAS BIBLIOTECAS
-
     public static void listarPlaylistsBiblioteca(User user) {
         cleanConsole();
         System.out.println("=== Lista de Playlists ===\n");
@@ -834,7 +810,6 @@ public class App {
 
     
     // CRIAR E ADICIONAR PLAYLIST
-
     public static void criarPlaylist(User user) {
         cleanConsole();
         System.out.println("=== Criar Playlist ===");
@@ -899,8 +874,8 @@ public class App {
         pauseForKeyPress();
     }
 
-    // ADICIONAR PLAYLIST
 
+    // ADICIONAR PLAYLIST
     public static void adicionarPlaylistBiblioteca(User user) {
         cleanConsole();
         System.out.println("=== Adicionar Playlist à Biblioteca ===");
@@ -931,18 +906,18 @@ public class App {
         pauseForKeyPress();
     }
 
-    // ESTATÍSTICAS
 
+    // ESTATÍSTICAS
     public static void menuEstatisticas() {
         cleanConsole();
         String[] opcoesEstatisticas = {
-            "1️⃣ Música mais reproduzida",
-            "2️⃣ Intérprete mais escutado",
-            "3️⃣ Utilizador que mais músicas ouviu",
-            "4️⃣ Utilizador com mais pontos",
-            "5️⃣ Tipo de música mais reproduzida",
-            "6️⃣ Quantidade de playlists públicas",
-            "7️⃣ Utilizador com mais playlists",
+            "Música mais reproduzida",
+            "Intérprete mais escutado",
+            "Utilizador que mais músicas ouviu",
+            "Utilizador com mais pontos",
+            "Tipo de música mais reproduzida",
+            "Quantidade de playlists públicas",
+            "Utilizador com mais playlists",
             "🔙 Voltar"
         };
 
@@ -995,8 +970,8 @@ public class App {
         estatisticasMenu.run();
     }
 
-    // FUNCIONALIDADADES
 
+    // FUNCIONALIDADADES
     public static void tocarMusicaAleatoria(User currentUser) {
         cleanConsole();
         System.out.println("=== Tocar Música Aleatória ===");
@@ -1015,85 +990,23 @@ public class App {
     }
 
 
-    // Povoar a base de dados inicial
-
-    public static void initializeData() {
-        // Criação do utilizador admin
-        User admin = new User("admin", "admin", "Admin", "admin@gmail.com", "Admin Street", 0, new PremiumBasePlan());
-        spotifum.addUser(admin);
-
-        User quim = new User("quim", "123", "Quim", "quim@gmail.com", "Bouça do Cabo", 0, new PremiumBasePlan());;
-        User henrique = new User("henrique", "123", "Henrique", "hbrito@gmail.com", "Casa do Caralho", 0, new PremiumTopPlan());
-        spotifum.addUser(quim);
-        spotifum.addUser(henrique);
-
-        // Criação do artista
-        Artist artist = spotifum.getOrCreateArtist("Luan Santana");
-    
-        // Criação do álbum
-        int albumID = spotifum.getAlbums().size() + 1;
-        Album album = new Album(albumID, "Luan City", artist, "Luan Publisher", 2023);
-    
-        // Criação de playlists
-        UserMadePlaylist playlist1 = new UserMadePlaylist(1, "Favoritas do Quim", quim, Playlist.PlaylistPrivacy.PRIVATE, new LinkedHashMap<>());
-        UserMadePlaylist playlist2 = new UserMadePlaylist (2, "Favoritas do Henrique", henrique, Playlist.PlaylistPrivacy.PUBLIC, new LinkedHashMap<>());
-        UserMadePlaylist playlist3 = new UserMadePlaylist (3, "Luan Santana Brabo", henrique, Playlist.PlaylistPrivacy.PUBLIC, new LinkedHashMap<>());
-
-
-        // Criação das músicas
-        Song song1 = new Song(1, album.getTitle(), "Meio Termo", artist, "Luan Publisher", "Ohhh vida.", "DÓ RÉ MI", Song.Genre.POP, 180, 0);
-        Song song2 = new Song(2, album.getTitle(), "Vingança", artist, "Luan Publisher", "Euuu vou pegar todo mundo.", "RÉ RÉ RÉ", Song.Genre.POP, 200, 0);
-        Song song3 = new Song(3, album.getTitle(), "Incondicional", artist, "Luan Publisher", "É incondicional, você tem a forma exata pra me prender.", "MI MI MI", Song.Genre.POP, 240, 0);
-    
-        // Adiciona as músicas ao álbum
-        album.addSong(song1);
-        album.addSong(song2);
-        album.addSong(song3);
-    
-        // Adicionar músicas a playlist
-        playlist1.addSong(song1);
-        playlist1.addSong(song2);
-        
-        playlist2.addSong(song3);
-
-        playlist3.addSong(song1);
-        playlist3.addSong(song2);
-        playlist3.addSong(song3);
-
-        // Adiciona o álbum e as músicas ao sistema
-        spotifum.addAlbum(album);
-        spotifum.addSong(song1);
-        spotifum.addSong(song2);
-        spotifum.addSong(song3);
-
-        // Adiciona as playlists ao sistema
-        spotifum.addPlaylist(playlist1);
-        spotifum.addPlaylist(playlist2);
-        spotifum.addPlaylist(playlist3);
-
-        // Adiciona as playlists às bibliotecas
-        quim.getLibrary().addUserPlaylist(playlist1);
-        henrique.getLibrary().addUserPlaylist(playlist2);
-        henrique.getLibrary().addUserPlaylist(playlist3);
-    
-        System.out.println("Dados iniciais carregados com sucesso!");
-    }
-
     // Clean console method
-
     public static void cleanConsole() {
         try {
             if (System.getProperty("os.name").contains("Windows")) {
+                // Comando para limpar o console no Windows
                 new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
             } else {
-                System.out.print("\033[H\033[2J");
-                System.out.flush();
+                // Comando para limpar o console no Linux/Mac
+                new ProcessBuilder("clear").inheritIO().start().waitFor();
             }
         } catch (Exception e) {
             System.out.println("Não foi possível limpar o console.");
         }
     }
 
+
+    // Método auxiliar para pausar a execução até o usuário pressionar Enter
     public static void pauseForKeyPress() {
         System.out.println("Pressione Enter para continuar.");
         try {
