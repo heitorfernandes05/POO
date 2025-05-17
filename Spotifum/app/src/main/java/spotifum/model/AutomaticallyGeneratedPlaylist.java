@@ -18,6 +18,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         EXPLICIT_PREFERENCES_SONGS 
     }
 
+    private int maxTime;
     private PlaylistType playlistType;
 
     public AutomaticallyGeneratedPlaylist() {
@@ -30,9 +31,10 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         this.playlistType = playlist.playlistType;
     }
 
-    public AutomaticallyGeneratedPlaylist(int id, String name, User user, PlaylistPrivacy privacy, LinkedHashMap<Integer, Song> songs, PlaylistType playlistType) {
+    public AutomaticallyGeneratedPlaylist(int id, String name, User user, PlaylistPrivacy privacy, LinkedHashMap<Integer, Song> songs, PlaylistType playlistType, int maxTime) {
         super(id, name, user, privacy, songs);
         this.playlistType = playlistType;
+        this.maxTime = maxTime;
     }
 
     public PlaylistType getPlaylistType() {
@@ -67,6 +69,14 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
             totalDuration += song.getDurationSeconds();
         }
         return totalDuration;
+    }
+
+    public int getMaxTime() {
+        return maxTime;
+    }
+
+    public void setMaxTime(int maxTime) {
+        this.maxTime = maxTime;
     }
 
     public List<String> play(User user) {
@@ -111,6 +121,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         playlist.setUser(user);
         playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
         playlist.setSongs(songs);
+        playlist.setMaxTime(averageMusicStreams);
         return playlist;
 
     }

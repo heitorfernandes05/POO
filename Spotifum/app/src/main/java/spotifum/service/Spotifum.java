@@ -601,6 +601,13 @@ public class Spotifum implements Serializable {
     }
 
 
+    // Função para atualizar um usuário
+    public void updateUser(User user, String oldUsername) {
+            users.remove(oldUsername);
+    
+            // Adiciona o usuário com o novo username
+            users.put(user.getUsername(), user.clone());
+    }
 
     @Override
     public boolean equals(Object o) {

@@ -11,6 +11,8 @@ import spotifum.service.UploadData;
 import spotifum.model.PremiumBasePlan;
 import spotifum.model.PremiumTopPlan;
 import spotifum.model.Playlist;
+import spotifum.model.FreePlan;
+
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -37,7 +39,7 @@ public class App {
             System.err.println("JSON file not found at: " + jsonFilePath);
             return;
         }
-        UploadData.loadDataFromJson(jsonFilePath, spotifum);
+        //UploadData.loadDataFromJson(jsonFilePath, spotifum);
 
         cleanConsole();
         menuInicial();
@@ -137,6 +139,7 @@ public class App {
         String[] opcoesUtilizador = {
             "🎵 Listar Músicas",
             "🎼 Tocar Música Aleatória",
+            "⚙️ Gerir Perfil",
             "🔙 Log out"
         };
 
@@ -144,7 +147,8 @@ public class App {
 
         utilizadorMenu.setHandler(1, App::listarMusicas);
         utilizadorMenu.setHandler(2, () -> tocarMusicaAleatoria(currentUser)); // Passa o utilizador atual
-        utilizadorMenu.setHandler(3, App::menuInicial);
+        utilizadorMenu.setHandler(3, () -> gerirPerfil(currentUser)); // Passa o utilizador atual
+        utilizadorMenu.setHandler(4, App::menuInicial);
 
         utilizadorMenu.run();
     }
@@ -158,6 +162,7 @@ public class App {
             "📜 Listar Álbuns existentes",
             "📋 Listar Playlists Públicas",
             "📚 Aceder Biblioteca",
+            "⚙️ Gerir Perfil",
             "🔙 Log out"
         };
 
@@ -169,7 +174,8 @@ public class App {
         utilizadorMenu.setHandler(2, () -> listarAlbunsBiblioteca(admin));
         utilizadorMenu.setHandler(3, () -> listarPlaylistsPublicas());
         utilizadorMenu.setHandler(4, () -> biblioteca(currentUser));
-        utilizadorMenu.setHandler(5, App::menuInicial);
+        utilizadorMenu.setHandler(5, () -> gerirPerfil(currentUser));
+        utilizadorMenu.setHandler(6, App::menuInicial);
 
         utilizadorMenu.run();
     }
@@ -628,7 +634,8 @@ public class App {
             pauseForKeyPress();
         } else {
             spotifum.getUsers().forEach((username, user) -> {
-                System.out.println("Nome de utilizador: " + username);
+                System.out.println(username+"\n");
+                System.out.println("Nome de utilizador: " + user.getUsername());
                 System.out.println("Nome: " + user.getName());
                 System.out.println("Email: " + user.getEmail());
                 System.out.println("Endereço: " + user.getAddress());
@@ -1303,5 +1310,100 @@ public class App {
         System.out.println("Música terminou.\n");
         return true; // Continue playing next song after the duration ends
     }
+
+
+    // Função para gerir perfil do utilizador
+    public static void gerirPerfil(User user){
+        while(true){
+            cleanConsole();
+            System.out.println(user.getProfileDetails().toString());
+            String input = NewMenu.getScanner().nextLine().trim();
+
+            String oldUsername = user.getUsername();
+
+            try {
+                Spotifum.validateInputNotEmpty(input);
+                int opcao = Integer.parseInt(input);
+
+                if (opcao == 0){
+                    System.out.println("Operação finalizada.\n");
+                    break;
+                }
+                
+                switch (opcao) {
+                    case 1:
+                        System.out.println("Digite o novo nome: ");
+                        String newName = NewMenu.getScanner().nextLine().trim();
+                        user.setName(newName);
+                        spotifum.updateUser(user,oldUsername);
+                        System.out.println("Nome atualizado com sucesso!");
+                        break;
+                    case 2:
+                        System.out.println("Digite o novo email: ");
+                        String newEmail = NewMenu.getScanner().nextLine().trim();
+                        user.setEmail(newEmail);
+                        spotifum.updateUser(user,oldUsername);
+                        System.out.println("Email atualizado com sucesso!");
+                        break;
+                    case 3:
+                        System.out.println("Digite o novo endereço: ");
+                        String newAddress = NewMenu.getScanner().nextLine().trim();
+                        user.setAddress(newAddress);
+                        spotifum.updateUser(user, oldUsername);
+                        System.out.println("Endereço atualizado com sucesso!");
+                        break;
+                    case 4:
+                        System.out.print("Digite o novo username: ");
+                        String newUsername = NewMenu.getScanner().nextLine().trim();
+                        user.setUsername(newUsername);          // Atualize o username
+                        spotifum.updateUser(user, oldUsername); // Atualize o HashMap             // Salve as alterações no arquivo
+                        System.out.println("Username atualizado com sucesso!");
+                        break;
+                    case 5:
+                        System.out.println("Digite a nova palavra-passe: ");
+                        String newPassword = NewMenu.getScanner().nextLine().trim();
+                        user.setPassword(newPassword);
+                        spotifum.updateUser(user,oldUsername);
+                        System.out.println("Palavra-passe atualizada com sucesso!");
+                        break;
+                    case 6:
+                        System.out.println("Escolha um novo plano (1 - FREE, 2 - PREMIUM_BASE, 3 - PREMIUM_TOP): ");
+                        int planOption = Integer.parseInt(NewMenu.getScanner().nextLine());
+                        
+                        if(planOption == 1) {
+                            user.setPlan(new FreePlan());
+                            System.out.println("Plano atualizado para FREE.");
+                            spotifum.updateUser(user, oldUsername);
+                            break;
+                        }
+                        else if (planOption == 2) {
+                            user.setPlan(new PremiumBasePlan());
+                            System.out.println("Plano atualizado para PREMIUM_BASE.");
+                            spotifum.updateUser(user, oldUsername);
+                            break;
+                        } else if (planOption == 3) {
+                            user.setPlan(new PremiumTopPlan());
+                            System.out.println("Plano atualizado para PREMIUM_TOP.");
+                            spotifum.updateUser(user, oldUsername);
+                            break;
+                        } else {
+                            System.out.println("Opção inválida. Por favor, escolha 1 ou 2.");
+                            break;
+                        }
+                    default:
+                        System.out.println("Opção inválida. Por favor, escolha uma opção válida.");
+                }
+
+                spotifum.save(DATA_FILE);
+
+            } catch (NumberFormatException e) {
+                System.out.println("Erro: Entrada inválida. Por favor, insira um número válido.");
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }  
+        pauseForKeyPress();
+    }
+
 
 }
