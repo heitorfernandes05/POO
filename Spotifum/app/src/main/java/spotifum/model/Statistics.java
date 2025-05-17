@@ -62,12 +62,21 @@ public class Statistics {
 
     // 7. Qual o utilizador com mais playlists
     public static User query7(Spotifum spotifum) {
-    return spotifum.getUsers().values().stream()
-            .max(Comparator.comparingInt(user -> 
-                (int) spotifum.getPlaylists().values().stream()
-                    .filter(playlist -> playlist.getUser().equals(user))
-                    .count()
-            ))
-            .orElse(null);
+    Optional<User> userOpt = spotifum.getUsers().values().stream()
+        .max(Comparator.comparingInt(user ->
+            (int) spotifum.getPlaylists().values().stream()
+                .filter(playlist -> playlist.getUser().equals(user))
+                .count()
+        ));
+
+    // Verifica se existe pelo menos uma playlist
+    boolean hasAnyPlaylist = spotifum.getPlaylists().values().stream().findAny().isPresent();
+
+    if (!hasAnyPlaylist || userOpt.isEmpty()) {
+        System.out.println("Sem playlists");
+        return null;
     }
+
+    return userOpt.get();
+}
 }
