@@ -206,7 +206,7 @@ public class User implements Serializable {
         List<Song> favoriteSongs = new ArrayList<>();
         songsStreams.entrySet()
             .stream()
-            .filter(entry -> entry.getValue() > averageMusicStreams)
+            .filter(entry -> entry.getValue() >= averageMusicStreams)
             .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
             .forEach(entry -> favoriteSongs.add(entry.getKey()));
         return favoriteSongs;
