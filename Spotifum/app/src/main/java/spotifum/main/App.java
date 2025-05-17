@@ -23,6 +23,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.checkerframework.checker.units.qual.s;
+
 public class App {
     private static final String DATA_FILE = "spotifum_data.ser";
     private static Spotifum spotifum;
@@ -91,7 +93,7 @@ public class App {
 
         // Chama a função realizarLogin
         try{
-            spotifum.realizarLogin(username, password);
+            spotifum.loginUser(username, password);
         } catch (IllegalArgumentException e){
             System.out.println(e.getMessage());
             pauseForKeyPress();
@@ -103,29 +105,45 @@ public class App {
     public static void menuRegister() {
         cleanConsole();
         System.out.println("=== Registar ===");
-        System.out.println("Nome de utilizador: ");
+        System.out.println("Nome de utilizador (ou 0 para finalizar): ");
         String username = NewMenu.getScanner().nextLine();
+        if (username.equals("0")) {
+            return;
+        }
         cleanConsole();
 
         System.out.println("=== Registar ===");
-        System.out.println("Palavra-passe: ");
+        System.out.println("Palavra-passe (ou 0 para finalizar): ");
         String password = NewMenu.getScanner().nextLine();
+        if (password.equals("0")) {
+            return;
+        }
         cleanConsole();
 
         System.out.println("=== Registar ===");
-        System.out.println("Email: ");
+        System.out.println("Email (ou 0 para finalizar): ");
         String email = NewMenu.getScanner().nextLine();
+        if (email.equals("0")) {
+            return;
+        }
         cleanConsole();
 
         System.out.println("=== Registar ===");
-        System.out.println("Endereço: ");
+        System.out.println("Endereço (ou 0 para finalizar): ");
         String address = NewMenu.getScanner().nextLine();
+        if (address.equals("0")) {
+            return;
+        }
         cleanConsole();
 
         System.out.println("=== Registar ===");
-        System.out.println("Plano de subscrição (FREE, PREMIUM_BASE ou PREMIUM_TOP): ");
+        System.out.println("Plano de subscrição (FREE, PREMIUM_BASE ou PREMIUM_TOP) (ou 0 para finalizar): ");
         String planString = NewMenu.getScanner().nextLine();
+        if (planString.equals("0")) {
+            return;
+        }
         cleanConsole();
+
 
         try {
             spotifum.registerUser(username, password, email, address, planString);
@@ -154,7 +172,7 @@ public class App {
 
         utilizadorMenu.setHandler(1, App::listarMusicas);
         utilizadorMenu.setHandler(2, () -> playRandomSong(currentUser)); // Passa o utilizador atual
-        utilizadorMenu.setHandler(3, () -> gerirPerfil(currentUser)); // Passa o utilizador atual
+        utilizadorMenu.setHandler(3, () -> updateAccount(currentUser)); // Passa o utilizador atual
         utilizadorMenu.setHandler(4, App::menuInicial);
 
         utilizadorMenu.run();
@@ -180,7 +198,7 @@ public class App {
         utilizadorMenu.setHandler(2, () -> listarAlbunsBiblioteca(admin));
         utilizadorMenu.setHandler(3, () -> listarPlaylistsPublicas());
         utilizadorMenu.setHandler(4, () -> biblioteca(currentUser));
-        utilizadorMenu.setHandler(5, () -> gerirPerfil(currentUser));
+        utilizadorMenu.setHandler(5, () -> updateAccount(currentUser));
         utilizadorMenu.setHandler(6, App::menuInicial);
 
         utilizadorMenu.run();
@@ -1427,97 +1445,40 @@ public class App {
     }
 
 
-    // Função para gerir perfil do utilizador
-    public static void gerirPerfil(User user){
-        while(true){
+    public static void updateAccount(User user) {
+        while (true) {
             cleanConsole();
             System.out.println(user.getProfileDetails().toString());
             String input = NewMenu.getScanner().nextLine().trim();
-
+    
             String oldUsername = user.getUsername();
-
+    
             try {
                 Spotifum.validateInputNotEmpty(input);
-                int opcao = Integer.parseInt(input);
-
-                if (opcao == 0){
+                int option = Integer.parseInt(input);
+    
+                if (option == 0) {
                     System.out.println("Operação finalizada.\n");
                     break;
                 }
-                
-                switch (opcao) {
-                    case 1:
-                        System.out.println("Digite o novo nome: ");
-                        String newName = NewMenu.getScanner().nextLine().trim();
-                        user.setName(newName);
-                        spotifum.updateUser(user,oldUsername);
-                        System.out.println("Nome atualizado com sucesso!");
-                        break;
-                    case 2:
-                        System.out.println("Digite o novo email: ");
-                        String newEmail = NewMenu.getScanner().nextLine().trim();
-                        user.setEmail(newEmail);
-                        spotifum.updateUser(user,oldUsername);
-                        System.out.println("Email atualizado com sucesso!");
-                        break;
-                    case 3:
-                        System.out.println("Digite o novo endereço: ");
-                        String newAddress = NewMenu.getScanner().nextLine().trim();
-                        user.setAddress(newAddress);
-                        spotifum.updateUser(user, oldUsername);
-                        System.out.println("Endereço atualizado com sucesso!");
-                        break;
-                    case 4:
-                        System.out.print("Digite o novo username: ");
-                        String newUsername = NewMenu.getScanner().nextLine().trim();
-                        user.setUsername(newUsername);          // Atualize o username
-                        spotifum.updateUser(user, oldUsername); // Atualize o HashMap             // Salve as alterações no arquivo
-                        System.out.println("Username atualizado com sucesso!");
-                        break;
-                    case 5:
-                        System.out.println("Digite a nova palavra-passe: ");
-                        String newPassword = NewMenu.getScanner().nextLine().trim();
-                        user.setPassword(newPassword);
-                        spotifum.updateUser(user,oldUsername);
-                        System.out.println("Palavra-passe atualizada com sucesso!");
-                        break;
-                    case 6:
-                        System.out.println("Escolha um novo plano (1 - FREE, 2 - PREMIUM_BASE, 3 - PREMIUM_TOP): ");
-                        int planOption = Integer.parseInt(NewMenu.getScanner().nextLine());
-                        
-                        if(planOption == 1) {
-                            user.setPlan(new FreePlan());
-                            System.out.println("Plano atualizado para FREE.");
-                            spotifum.updateUser(user, oldUsername);
-                            break;
-                        }
-                        else if (planOption == 2) {
-                            user.setPlan(new PremiumBasePlan());
-                            System.out.println("Plano atualizado para PREMIUM_BASE.");
-                            spotifum.updateUser(user, oldUsername);
-                            break;
-                        } else if (planOption == 3) {
-                            user.setPlan(new PremiumTopPlan());
-                            System.out.println("Plano atualizado para PREMIUM_TOP.");
-                            spotifum.updateUser(user, oldUsername);
-                            break;
-                        } else {
-                            System.out.println("Opção inválida. Por favor, escolha 1 ou 2.");
-                            break;
-                        }
-                    default:
-                        System.out.println("Opção inválida. Por favor, escolha uma opção válida.");
+    
+                System.out.println("Digite o novo valor: ");
+                String newValue = NewMenu.getScanner().nextLine().trim();
+    
+                // Chama a função do Spotifum para atualizar o perfil
+                boolean success = spotifum.updateUserAccount(user, option, newValue, oldUsername);
+    
+                if (success) {
+                    System.out.println("Alteração realizada com sucesso!");
                 }
-
-                spotifum.save(DATA_FILE);
-
             } catch (NumberFormatException e) {
                 System.out.println("Erro: Entrada inválida. Por favor, insira um número válido.");
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
             }
-        }  
+        }
         pauseForKeyPress();
+        spotifum.save(DATA_FILE);
     }
 
 

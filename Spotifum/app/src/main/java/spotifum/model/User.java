@@ -147,7 +147,7 @@ public class User implements Serializable {
         sb.append("3 - Endereço: ").append(address).append("\n");
         sb.append("4 - Username: ").append(username).append("\n");
         sb.append("5 - Palavra-passe: ").append(password).append("\n");
-        sb.append("6 - Plano: ").append(plan.getPlan()).append("\n\n");
+        sb.append("6 - Plano: ").append(plan.planToString()).append("\n\n");
         sb.append("Pontos: ").append(points).append("\n\n");
         sb.append("Escolha uma das opções acima para alterar (1-6), ou 0 para finalizar.");
         return sb;
@@ -267,7 +267,7 @@ public class User implements Serializable {
 
     @Override
     public User clone() {
-        User clonedUser = new User(this.username, this.password, this.name, this.email, this.address, this.points, this.plan);
+        User clonedUser = new User(this.username, this.password, this.name, this.email, this.address, this.points, this.plan.clone());
         clonedUser.streams = new ArrayList<>(); 
         for (Stream stream : this.streams) {
             clonedUser.streams.add(stream.clone());

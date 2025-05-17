@@ -262,8 +262,12 @@ public class Spotifum implements Serializable {
 
     // FUNÇÃO PARA REALIZAR O LOGIN
 
-    public void realizarLogin(String username, String password) {
+    public void loginUser(String username, String password) {
         try {
+            if (username.equals("admin") && password.equals("admin")) {
+                App.menuAdmin();
+                return;
+            }
             // Verifica se o username existe
             User user = this.getUser(username);
             if (user == null) {
@@ -318,7 +322,43 @@ public class Spotifum implements Serializable {
         int points = (plan instanceof PremiumTopPlan) ? 100 : 0;
     
         User newUser = new User(username, password, username, email, address, points, plan);
-        addUser(newUser); // Adiciona o usuário ao sistema
+        addUser(newUser.clone()); // Adiciona o usuário ao sistema
+    }
+
+    public boolean updateUserAccount(User user, int option, String newValue, String oldUsername) throws IllegalArgumentException {
+        switch  (option) {
+            case 1:
+                user.setName(newValue);
+                break;
+            case 2:
+                user.setEmail(newValue);
+                break;
+            case 3:
+                user.setAddress(newValue);
+                break;
+            case 4:
+                user.setUsername(newValue);
+                updateUser(user, oldUsername);
+                break;
+            case 5:
+                user.setPassword(newValue);
+                break;
+            case 6:
+                int planOption = Integer.parseInt(newValue);
+                if (planOption == 1) {
+                    user.setPlan(new FreePlan());
+                } else if (planOption == 2) {
+                    user.setPlan(new PremiumBasePlan());
+                } else if (planOption == 3) {
+                    user.setPlan(new PremiumTopPlan());
+                } else {
+                    throw new IllegalArgumentException("Opção inválida. Por favor, escolha 1, 2 ou 3.");
+                }
+                break;
+            default:
+                throw new IllegalArgumentException("Opção inválida. Por favor, escolha uma opção válida.");
+        }
+        return true; 
     }
 
 
