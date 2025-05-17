@@ -30,7 +30,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         this.playlistType = playlist.playlistType;
     }
 
-    public AutomaticallyGeneratedPlaylist(int id, String name, User user, PlaylistPrivacy privacy, LinkedHashMap<Integer, Song> songs, PlaylistType playlistType) {
+    public AutomaticallyGeneratedPlaylist(int id, String name, User user, PlaylistPrivacy privacy, LinkedHashMap<Integer, Song> songs, PlaylistType playlistType, int maxTime) {
         super(id, name, user, privacy, songs);
         this.playlistType = playlistType;
     }
