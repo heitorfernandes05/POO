@@ -24,6 +24,18 @@ public abstract class SubscriptionPlan implements Serializable {
         this.plan = plan;
     }
 
+    public String planToString() {
+        switch (plan) {
+            case FREE:
+                return "Free";
+            case PREMIUM_BASE:
+                return "Premium Base";
+            case PREMIUM_TOP:
+                return "Premium Top";
+            default:
+                return "Unknown Plan";
+        }
+    }
 
     public abstract boolean allowsLibraryAccess();
     public abstract boolean allowsEnableOrDisableShuffle();
