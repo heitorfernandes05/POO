@@ -28,7 +28,7 @@ public class ExplicitSong extends Song implements Serializable{
         this.getArtist().incrementStreamCount();
         StringBuilder sb = new StringBuilder();
         sb.append("Playing (Explicit): ").append(getTitle()).append("\n");
-        sb.append("Artist: ").append(getArtist()).append("\n");
+        sb.append("Artist: ").append(getArtist().getName()).append("\n");
         sb.append("Lyrics: ").append(getLyrics()).append("\n");
         sb.append("Music Notation: ").append(getMusicNotation()).append("\n");
         sb.append("Duration: ").append(getDuration()).append("\n");

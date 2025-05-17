@@ -88,8 +88,8 @@ public class User implements Serializable {
         return points;
     }
 
-    public void addPoints(int points) {
-        this.points += points;
+    public void setPoints(int points) {
+        this.points = points;
     }
 
     public SubscriptionPlan getPlan() {
@@ -139,19 +139,19 @@ public class User implements Serializable {
     }
 
 
-    public void calculatePoints(int songsPlayed) {
+    public void addPoints() {
         switch (plan.getPlan()) {
             case FREE:
-                addPoints(songsPlayed * 5); 
+                points += 5; 
                 break;
             case PREMIUM_BASE:
-                addPoints(songsPlayed * 10);
+                points += 10;
                 break;
             case PREMIUM_TOP:
                 if (points == 0) {
-                    addPoints(100);
+                    points = 100; 
                 }
-                addPoints((int) (songsPlayed * (points * 0.025)));
+                points *= 0.025;
                 break;
             default:
                 System.out.println("Plano desconhecido. Não foi possível calcular os pontos.");
@@ -160,9 +160,9 @@ public class User implements Serializable {
 
     public int getPlayCountInPeriod(LocalDateTime startDate, LocalDateTime endDate) {
     return streams.stream()
-                  .filter(stream -> !stream.getTimestamp().isBefore(startDate) && !stream.getTimestamp().isAfter(endDate))
-                  .mapToInt(stream -> stream.getSong().getDurationSeconds())
-                  .sum();
+                .filter(stream -> !stream.getTimestamp().isBefore(startDate) && !stream.getTimestamp().isAfter(endDate))
+                .mapToInt(stream -> stream.getSong().getDurationSeconds())
+                .sum();
     }
 
     public int averageMusicStreams() {

@@ -26,7 +26,7 @@ public abstract class SubscriptionPlan implements Serializable {
 
 
     public abstract boolean allowsLibraryAccess();
-    public abstract boolean allowsDisableShuffle();
+    public abstract boolean allowsEnableOrDisableShuffle();
     public abstract boolean allowsManualPlaylistCreation();
     public abstract boolean allowsPersonalizedPlaylistCreation();
     public abstract boolean allowsSkippingBackward();

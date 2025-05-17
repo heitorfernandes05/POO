@@ -12,7 +12,7 @@ public class PremiumBasePlan extends SubscriptionPlan implements Serializable {
         return true;
     }
 
-    public boolean allowsDisableShuffle() {
+    public boolean allowsEnableOrDisableShuffle() {
         return true;
     }
 

@@ -76,6 +76,15 @@ public class Library implements Serializable {
         this.autoPlaylists = autoPlaylists;
     }
 
+    public Album getAlbumById(int id) {
+        for (Album album : albums) {
+            if (album.getId() == id) {
+                return album;
+            }
+        }
+        return null;
+    }
+
     public void addAlbum(Album album) {
         this.albums.add(album);
     }
