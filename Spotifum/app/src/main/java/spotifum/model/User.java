@@ -149,7 +149,7 @@ public class User implements Serializable {
         sb.append("5 - Palavra-passe: ").append(password).append("\n");
         sb.append("6 - Plano: ").append(plan.getPlan()).append("\n\n");
         sb.append("Pontos: ").append(points).append("\n\n");
-        sb.append("Escolha uma das opções acima para alterar (1-6), ou 0 para finalizar.\n");
+        sb.append("Escolha uma das opções acima para alterar (1-6), ou 0 para finalizar.");
         return sb;
     }
 

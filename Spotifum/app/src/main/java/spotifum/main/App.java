@@ -90,7 +90,14 @@ public class App {
         cleanConsole();
 
         // Chama a função realizarLogin
-        spotifum.realizarLogin(username, password);
+        try{
+            spotifum.realizarLogin(username, password);
+        } catch (IllegalArgumentException e){
+            System.out.println(e.getMessage());
+            pauseForKeyPress();
+            return;
+        }
+
     }
 
     public static void menuRegister() {
@@ -866,19 +873,21 @@ public class App {
             List<Album> albumsLibrary = currentUser.getLibrary().getAlbums();
             if (albumsLibrary.isEmpty()) {
                 System.out.println("Nenhum álbum encontrado na biblioteca.\n");
+                pauseForKeyPress();
                 return;
             }
             albumsLibrary.forEach(album -> {
                 System.out.println(album.getDescription());
                 System.out.println("--------------------------\n");
             });
-            System.out.print("Digite o ID do álbum para tocar (ou 0 para finalizar): \n");
+            System.out.println("Digite o ID do álbum para tocar (ou 0 para finalizar): \n");
             String input = NewMenu.getScanner().nextLine().trim();
             Spotifum.validateInputNotEmpty(input);
             int albumID = Integer.parseInt(input);
             
             if (albumID == 0) {
                 System.out.println("Operação finalizada.\n");
+                pauseForKeyPress();
                 return;
             }
 

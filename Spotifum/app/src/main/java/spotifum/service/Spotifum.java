@@ -254,7 +254,7 @@ public class Spotifum implements Serializable {
     // FUNÇÃO PARA VALIDAR OS INPUTS
     public static void validateInputNotEmpty(String input) throws IllegalArgumentException {
         if (input == null || input.trim().isEmpty()) {
-            throw new IllegalArgumentException("Erro: Entrada vazia. Por favor, insira um valor válido.");
+            throw new IllegalArgumentException("Erro: Entrada vazia. Por favor, insira um valor válido.\n");
         }
     }
 
@@ -262,31 +262,33 @@ public class Spotifum implements Serializable {
 
     // FUNÇÃO PARA REALIZAR O LOGIN
 
-    public void realizarLogin(String username, String password) throws IllegalArgumentException {
-        if (username.equals("admin") && password.equals("admin")) {
-            App.menuAdmin();
-            return;
-        }
+    public void realizarLogin(String username, String password) {
+        try {
+            // Verifica se o username existe
+            User user = this.getUser(username);
+            if (user == null) {
+                throw new IllegalArgumentException("Erro: Nome de utilizador não encontrado.");
+            }
 
-        User user = this.getUser(username);
-        if (user == null) {
-            throw new IllegalArgumentException("Erro: Nome de utilizador não encontrado.");
-        }
+            // Verifica se a palavra-passe está correta
+            if (!user.getPassword().equals(password)) {
+                throw new IllegalArgumentException("Erro: Palavra-passe inválida.");
+            }
 
-        if (!user.getPassword().equals(password)) {
-            throw new IllegalArgumentException("Erro: Palavra-passe inválida.");
-        }
-
-        // Verifica o tipo de subscrição do utilizador e redireciona para o menu correspondente
-        SubscriptionPlan plan = user.getPlan();
-        if (plan instanceof FreePlan) {
-            App.menuUtilizadorFree(user);
-        } else if (plan instanceof PremiumBasePlan) {
-            App.menuUtilizadorPremium(user);
-        } else if (plan instanceof PremiumTopPlan) {
-            App.menuUtilizadorPremium(user);
-        } else {
-            throw new IllegalArgumentException("Erro: Tipo de subscrição desconhecido.");
+            // Verifica o tipo de subscrição do utilizador e redireciona para o menu correspondente
+            SubscriptionPlan plan = user.getPlan();
+            if (plan instanceof FreePlan) {
+                App.menuUtilizadorFree(user);
+            } else if (plan instanceof PremiumBasePlan) {
+                App.menuUtilizadorPremium(user);
+            } else if (plan instanceof PremiumTopPlan) {
+                App.menuUtilizadorPremium(user);
+            } else {
+                throw new IllegalArgumentException("Erro: Tipo de subscrição desconhecido.");
+            }
+        } catch (IllegalArgumentException e) {
+            // Exibe a mensagem de erro no terminal
+            throw new IllegalArgumentException(e.getMessage());
         }
     }
 
