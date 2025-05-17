@@ -120,16 +120,7 @@ public class Library implements Serializable {
     }
 
     public void addOrReplaceAutoPlaylist(AutomaticallyGeneratedPlaylist playlist) {
-        if (playlist.getPlaylistType() == AutomaticallyGeneratedPlaylist.PlaylistType.MAX_TIME_PREFERENCES_SONGS ||
-            playlist.getPlaylistType() == AutomaticallyGeneratedPlaylist.PlaylistType.MAX_TIME_GENRE_SONGS) {
-            // Só remove se for do mesmo tipo E mesmo tempo máximo
-            this.autoPlaylists.removeIf(p -> 
-                p.getPlaylistType() == playlist.getPlaylistType() && p.getMaxTime() == playlist.getMaxTime()
-            );
-        } else {
-            // Remove qualquer do mesmo tipo
-            this.autoPlaylists.removeIf(p -> p.getPlaylistType() == playlist.getPlaylistType());
-        }
+        this.autoPlaylists.removeIf(p -> p.getPlaylistType() == playlist.getPlaylistType());
         this.autoPlaylists.add(playlist);
     }
 
