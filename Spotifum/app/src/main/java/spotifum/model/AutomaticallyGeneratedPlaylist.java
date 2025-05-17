@@ -18,7 +18,6 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         EXPLICIT_PREFERENCES_SONGS 
     }
 
-    private int maxTime;
     private PlaylistType playlistType;
 
     public AutomaticallyGeneratedPlaylist() {
@@ -34,7 +33,6 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
     public AutomaticallyGeneratedPlaylist(int id, String name, User user, PlaylistPrivacy privacy, LinkedHashMap<Integer, Song> songs, PlaylistType playlistType, int maxTime) {
         super(id, name, user, privacy, songs);
         this.playlistType = playlistType;
-        this.maxTime = maxTime;
     }
 
     public PlaylistType getPlaylistType() {
@@ -71,14 +69,6 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         return totalDuration;
     }
 
-    public int getMaxTime() {
-        return maxTime;
-    }
-
-    public void setMaxTime(int maxTime) {
-        this.maxTime = maxTime;
-    }
-
     public List<String> play(User user) {
         if (getSongs().isEmpty()) {
             System.out.println("Playlist is empty.");
@@ -108,11 +98,10 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
 
 
     public AutomaticallyGeneratedPlaylist generatePlaylistFavouriteSongs(int id, User user, int averageMusicStreams) {
-        List<Song> favouriteSongs = getUser().getFavoriteSongs(averageMusicStreams);
+        List<Song> favouriteSongs = user.getFavoriteSongs(averageMusicStreams);
         LinkedHashMap<Integer, Song> songs = new LinkedHashMap<>();
         for (Song song : favouriteSongs) {
-            songs.put(song.getId(), favouriteSongs.get(song.getId()));
-            
+            songs.put(song.getId(), song); // <-- CORRETO!
         }
         AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
         playlist.setId(id);
@@ -121,9 +110,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         playlist.setUser(user);
         playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
         playlist.setSongs(songs);
-        playlist.setMaxTime(averageMusicStreams);
         return playlist;
-
     }
 
     public AutomaticallyGeneratedPlaylist generatePlaylistSongsPreferences(int id, User user, HashMap<Integer, Song> songsMap) {
