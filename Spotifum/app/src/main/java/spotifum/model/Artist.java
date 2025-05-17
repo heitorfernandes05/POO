@@ -61,7 +61,7 @@ public class Artist implements Serializable {
     public List<Song> getSongsFromSpotifum(HashMap<Integer, Song> songs) {
     // Filtra as músicas que pertencem a este artista
     return songs.values().stream()
-            .filter(song -> song.getArtist().equals(this)) // Certifique-se de que Song tem o método getArtist()
+            .filter(song -> song.getArtist().equals(this)) 
             .collect(Collectors.toList());
     }
     

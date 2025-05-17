@@ -1,7 +1,9 @@
 package spotifum.model;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 
 public class Album implements Playable, MusicCollection, Serializable {
     private int id;
@@ -97,11 +99,21 @@ public class Album implements Playable, MusicCollection, Serializable {
         return null; // Retorna null se a música não for encontrada
     }
 
-    public void play(User user) {
-        System.out.println("Playing album: " + title);
-        for (Song song : songs.values()) {
-            song.play(user);
+    public List<String> play(User user) {
+        if (songs.isEmpty()) {
+            System.out.println("Album is empty.");
+            return null;    
         }
+
+        List<String> albumString = new ArrayList<>();
+        albumString.add("Playing playlist: " + getTitle());
+        for (Song song : getSongs().values()) {
+            List<String> songString = song.play(user);
+            if (songString != null) {
+                albumString.addAll(songString);
+            }
+        }
+        return albumString;
     }
 
     public int getSongCount() {

@@ -1,6 +1,8 @@
 package spotifum.model;
 
+import java.util.List;
+
 public interface Playable {
-    void play(User user); 
+    List<String> play(User user); 
 }
 

@@ -159,10 +159,12 @@ public class User implements Serializable {
     }
 
     public int getPlayCountInPeriod(LocalDateTime startDate, LocalDateTime endDate) {
-    return streams.stream()
-                  .filter(stream -> !stream.getTimestamp().isBefore(startDate) && !stream.getTimestamp().isAfter(endDate))
-                  .mapToInt(stream -> stream.getSong().getDurationSeconds())
-                  .sum();
+    return (int) streams.stream()
+        .filter(stream -> 
+            (startDate == null || !stream.getTimestamp().isBefore(startDate)) &&
+            (endDate == null || !stream.getTimestamp().isAfter(endDate))
+        )
+        .count();
     }
 
     public int averageMusicStreams() {

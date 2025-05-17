@@ -1,6 +1,7 @@
 package spotifum.model;
 
 import java.io.Serializable;
+import java.util.List;
 
 
 public class Song implements Playable, Serializable {
@@ -160,22 +161,25 @@ public class Song implements Playable, Serializable {
         return false;
     }
 
-    public void play(User user) {
+    public List<String> play(User user) {
         this.incrementPlayCount();
         artist.incrementStreamCount();
-        System.out.println("Playing: " + title);
-        System.out.println("Artist: " + artist.getName());
-        System.out.println("Lyrics: " + lyrics);
-        System.out.println("Music Notation: " + musicNotation);
-        System.out.println("Duration: " + getDuration());
+        StringBuilder sb = new StringBuilder();
+        sb.append("Playing: ").append(title).append("\n");
+        sb.append("Artist: ").append(artist.getName()).append("\n");
+        sb.append("Lyrics: ").append(lyrics).append("\n");
+        sb.append("Music Notation: ").append(musicNotation).append("\n");
+        sb.append("Duration: ").append(getDuration()).append("\n");
 
         
         Stream newStream = user.generateStream(this);
         user.addStream(newStream);
+
+        return List.of(sb.toString());
     }
 
     public String getDescription() {
-        return String.format("%d: %s – %s, %s (%s, %s)", id, title, artist.getName(), genre, albumTitle, getDuration());
+        return String.format("%d: %s – %s, %s (%s, %s)", id, title, artist.getName(),  albumTitle, genreToString(genre), getDuration());
     }
 
     public static Genre stringToGenre(String genreString) {

@@ -1,7 +1,9 @@
 package spotifum.model;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 
 public class UserMadePlaylist extends Playlist implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -54,15 +56,21 @@ public class UserMadePlaylist extends Playlist implements Serializable {
         }
     }
     
-    public  void play(User user){
+    public List<String> play(User user){
         if (getSongs().isEmpty()) {
             System.out.println("Playlist is empty.");
-            return;
+            return null;
         }
-        System.out.println("Playing playlist: " + getName());
+        
+        List<String> playlistString = new ArrayList<>();
+        playlistString.add("Playing playlist: " + getName());
         for (Song song : getSongs().values()) {
-            song.play(user);
+            List<String> songString = song.play(user);
+            if (songString != null) {
+                playlistString.addAll(songString);
+            }
         }
+        return playlistString;
     }
 
     @Override
