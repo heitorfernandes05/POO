@@ -98,11 +98,10 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
 
 
     public AutomaticallyGeneratedPlaylist generatePlaylistFavouriteSongs(int id, User user, int averageMusicStreams) {
-        List<Song> favouriteSongs = getUser().getFavoriteSongs(averageMusicStreams);
+        List<Song> favouriteSongs = user.getFavoriteSongs(averageMusicStreams);
         LinkedHashMap<Integer, Song> songs = new LinkedHashMap<>();
         for (Song song : favouriteSongs) {
-            songs.put(song.getId(), favouriteSongs.get(song.getId()));
-            
+            songs.put(song.getId(), song); // <-- CORRETO!
         }
         AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
         playlist.setId(id);
@@ -112,7 +111,6 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
         playlist.setSongs(songs);
         return playlist;
-
     }
 
     public AutomaticallyGeneratedPlaylist generatePlaylistSongsPreferences(int id, User user, HashMap<Integer, Song> songsMap) {
