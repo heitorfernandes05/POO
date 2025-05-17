@@ -146,7 +146,7 @@ public class App {
         String[] opcoesUtilizador = {
             "🎵 Listar Músicas",
             "🎼 Tocar Música Aleatória",
-            "⚙️ Gerir Perfil",
+            "⚙️\tGerir Perfil",
             "🔙 Log out"
         };
 
@@ -168,7 +168,7 @@ public class App {
             "📜 Listar Álbuns existentes",
             "📋 Listar Playlists Públicas",
             "📚 Aceder Biblioteca",
-            "⚙️ Gerir Perfil",
+            "⚙️\tGerir Perfil",
             "🔙 Log out"
         };
 
