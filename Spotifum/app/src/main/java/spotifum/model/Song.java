@@ -174,6 +174,7 @@ public class Song implements Playable, Serializable {
         
         Stream newStream = user.generateStream(this);
         user.addStream(newStream);
+        user.addPoints();
 
         return List.of(sb.toString());
     }

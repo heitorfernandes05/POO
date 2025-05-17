@@ -312,15 +312,17 @@ public class Spotifum implements Serializable {
             default:
                 throw new IllegalArgumentException("Plano inválido ou não especificado. Usando plano padrão: FREE.");
         }
+
+        int points = (plan instanceof PremiumTopPlan) ? 100 : 0;
     
-        User newUser = new User(username, password, username, email, address, 0, plan);
+        User newUser = new User(username, password, username, email, address, points, plan);
         addUser(newUser); // Adiciona o usuário ao sistema
     }
 
 
     // FUNÇÃO PARA TOCAR MÚSICA ALEATÓRIA
 
-    public Song playRandomSong() {
+    public Song chooseRandomSong() {
         if (albums.isEmpty())
             throw new IllegalStateException("No albums in the system.");
 
@@ -528,13 +530,15 @@ public class Spotifum implements Serializable {
         // Converte o gênero para o enum
         Song.Genre genre;
         try {
-            genre = Song.Genre.valueOf(genreString.toUpperCase());
+            genre = Song.stringToGenre(genreString);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Erro: Gênero inválido. Por favor, insira um gênero válido.");
         }
+
+        LinkedHashMap<Integer, Song> songsAlbum = album.getSongs();
     
         // Cria a nova música
-        int songID = getNextAvailableId(songs); // Gera o próximo ID disponível
+        int songID = getNextAvailableSongId(songsAlbum, albumID); // Gera o próximo ID disponível
 
         switch (type) {
             case 1:
@@ -593,9 +597,17 @@ public class Spotifum implements Serializable {
 
     // FUNÇÃO PARA ENCONTRAR O PROXIMO ID DISPONÍVEL
     private int getNextAvailableId(HashMap<Integer, ?> map) {
-        int id = 1; // Começa com o menor ID possível
+        int id = 1; 
         while (map.containsKey(id)) {
-            id++; // Incrementa até encontrar um ID não utilizado
+            id++; 
+        }
+        return id;
+    }
+
+    private int getNextAvailableSongId(LinkedHashMap<Integer, Song> map, int albumID) {
+        int id = albumID * 100 + 1;
+        while (map.containsKey(id)) {
+            id++;
         }
         return id;
     }

@@ -100,13 +100,12 @@ public class Album implements Playable, MusicCollection, Serializable {
     }
 
     public List<String> play(User user) {
+        List<String> albumString = new ArrayList<>();
         if (songs.isEmpty()) {
-            System.out.println("Album is empty.");
-            return null;    
+            albumString.add("Nenhuma música disponível neste álbum.");
+            return albumString;    
         }
 
-        List<String> albumString = new ArrayList<>();
-        albumString.add("Playing playlist: " + getTitle());
         for (Song song : getSongs().values()) {
             List<String> songString = song.play(user);
             if (songString != null) {
@@ -127,7 +126,7 @@ public class Album implements Playable, MusicCollection, Serializable {
     }
 
     public String getDescription() {
-        return String.format("ID: %d\nTítulo: %s\nArtista: %s\nEditora: %s\nAno: %d", 
+        return String.format("Id: %d\nTítulo: %s\nArtista: %s\nEditora: %s\nAno: %d\n", 
             id, title, artist.getName(), publisher, year);
     }
 

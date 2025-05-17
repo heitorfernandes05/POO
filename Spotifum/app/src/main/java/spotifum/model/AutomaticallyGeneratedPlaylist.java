@@ -255,6 +255,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         playlist.setSongs(songs);
 
         return playlist;
+        
     }
 
     public AutomaticallyGeneratedPlaylist generatePlaylistExplicitPreferencesSongs(int id, User user, HashMap<Integer, Song> songsMap) {

@@ -13,7 +13,7 @@ public class FreePlan extends SubscriptionPlan implements Serializable {
         return false;
     }
 
-    public boolean allowsDisableShuffle() {
+    public boolean allowsEnableOrDisableShuffle() {
         return false;
     }
 
