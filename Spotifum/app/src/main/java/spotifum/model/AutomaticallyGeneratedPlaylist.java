@@ -213,7 +213,6 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         playlist.setUser(user);
         playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
         playlist.setSongs(songs);
-        playlist.setMaxTime(maxTime); 
     
         return playlist;
     }
@@ -243,7 +242,6 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         playlist.setUser(user);
         playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
         playlist.setSongs(songs);
-        playlist.setMaxTime(maxTime);
 
         return playlist;
     }

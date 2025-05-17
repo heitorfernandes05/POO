@@ -524,16 +524,7 @@ public class App {
             }
 
             System.out.println("=== Playlists Geradas Automaticamente ===");
-            for (int i = 0; i < autoPlaylists.size(); i++) {
-                AutomaticallyGeneratedPlaylist p = autoPlaylists.get(i);
-                String info = p.getName() + " (" + p.getPlaylistType() + ")";
-                if (p.getMaxTime() > 0) {
-                    int min = p.getMaxTime() / 60;
-                    int sec = p.getMaxTime() % 60;
-                    info += String.format(" [Tempo Máx: %d:%02d]", min, sec);
-                }
-                System.out.println((i + 1) + " - " + info);
-            }
+            
             System.out.println("0 - Voltar");
 
             System.out.print("Selecione uma playlist para ver as músicas (ou 0 para voltar): ");
