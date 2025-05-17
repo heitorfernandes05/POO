@@ -2,6 +2,7 @@ package spotifum.main;
 
 import spotifum.model.Album;
 import spotifum.model.Artist;
+import spotifum.model.AutomaticallyGeneratedPlaylist;
 import spotifum.model.Song;
 import spotifum.model.Statistics;
 import spotifum.model.User;
@@ -242,7 +243,7 @@ public class App {
         cleanConsole();
         String[] opcoesUtilizador = {
             "📝 Playlists criadas por ti",
-            "   Playlists geradas automaticamente",
+            "🤖 Playlists geradas automaticamente",
             "➕ Adicionar Playlist pública à biblioteca",
             "📋 Listar Playlists da biblioteca", 
             "❌ Remover Playlist",
@@ -252,7 +253,7 @@ public class App {
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Gestão das Playlists PREMIUM_TOP ===");
 
         utilizadorMenu.setHandler(1, () -> gerirUserMade(user));
-        utilizadorMenu.setHandler(2, () -> gerirAutomatically(user));
+        utilizadorMenu.setHandler(2, () -> autoPlaylistsMenu(user));
         utilizadorMenu.setHandler(3, () -> adicionarPlaylistBiblioteca(user));
         utilizadorMenu.setHandler(4, () -> listarPlaylistsBiblioteca(user));
         utilizadorMenu.setHandler(5, () -> removerPlaylist(user));
@@ -390,25 +391,185 @@ public class App {
 
 
     // MENU DE GESTÃO DAS PLAYLISTS GERADAS AUTOMATICAMENTE
-    public static void gerirAutomatically(User user){
+    public static void autoPlaylistsMenu(User user){
         cleanConsole();
         String[] opcoesUtilizador = {
             "➕ Gerar Playlist de Músicas Favoritas",
-            "❌ Gerar Playlist de Músicas Favoritas com um determinado tempo total",
-            "❌ Gerar Playlist de um determinado género com um determinado tempo total",
-            "❌ Gerar Playlist de Músicas Explícitas Favoritas",
+            "➕ Gerar Playlist de Preferências",
+            "➕ Gerar Playlist de Preferências com um determinado tempo total",
+            "➕ Gerar Playlist de um determinado género com um determinado tempo total",
+            "➕ Gerar Playlist de Preferências para músicas Explícitas",
             "📜 Listar Playlists geradas automaticamente",
             "🔙 Voltar"
         };
 
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Gestão das Playlists geradas automaticamente ===");
 
-        utilizadorMenu.setHandler(1, () -> gerirAutomatically(user));
-        utilizadorMenu.setHandler(2, () -> gerirAutomatically(user));
-        utilizadorMenu.setHandler(3, () -> gerirAutomatically(user));
-        utilizadorMenu.setHandler(4, () -> gerirAutomatically(user));
-        utilizadorMenu.setHandler(5, () -> gerirAutomatically(user));
-        utilizadorMenu.setHandler(6, () -> gerirPlaylistsTop(user));
+        // 1. Playlist de músicas favoritas
+        utilizadorMenu.setHandler(1, () -> {
+            int id = spotifum.getPlaylists().size() + 1;
+            int avg = user.averageMusicStreams();
+            AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist()
+                .generatePlaylistFavouriteSongs(id, user, avg);
+            user.getLibrary().addOrReplaceAutoPlaylist(playlist);
+            spotifum.addPlaylist(playlist);
+            System.out.println("Playlist de músicas favoritas gerada e adicionada à biblioteca!");
+            pauseForKeyPress();
+            autoPlaylistsMenu(user);
+        });
+
+        // 2. Playlist de preferências 
+        utilizadorMenu.setHandler(2, () -> {
+            int id = spotifum.getPlaylists().size() + 1;
+            AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist()
+                .generatePlaylistSongsPreferences(id, user, spotifum.getSongs());
+            user.getLibrary().addOrReplaceAutoPlaylist(playlist);
+            spotifum.addPlaylist(playlist);
+            System.out.println("Playlist de preferências gerada e adicionada à biblioteca!");
+            pauseForKeyPress();
+            autoPlaylistsMenu(user);
+        });
+
+        // 3. Playlist de prefências favoritas com tempo máximo
+        utilizadorMenu.setHandler(3, () -> {
+            System.out.print("Tempo máximo da playlist (MM:SS): ");
+            String tempoInput = NewMenu.getScanner().nextLine().trim();
+            int maxTime = 0;
+            try {
+                String[] parts = tempoInput.split(":");
+                if (parts.length != 2) throw new IllegalArgumentException();
+                int minutos = Integer.parseInt(parts[0]);
+                int segundos = Integer.parseInt(parts[1]);
+                if (minutos < 0 || segundos < 0 || segundos >= 60) throw new IllegalArgumentException();
+                maxTime = minutos * 60 + segundos;
+            } catch (Exception e) {
+                System.out.println("Formato inválido! Use MM:SS (ex: 10:30)");
+                pauseForKeyPress();
+                autoPlaylistsMenu(user);
+                return;
+            }
+            int id = spotifum.getPlaylists().size() + 1;
+            AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist()
+                .generatePlaylistMaxTimePreferencesSongs(id, user, maxTime, spotifum.getSongs());
+            user.getLibrary().addOrReplaceAutoPlaylist(playlist);
+            spotifum.addPlaylist(playlist);
+            System.out.println("Playlist de músicas favoritas (tempo máximo) gerada e adicionada à biblioteca!");
+            pauseForKeyPress();
+            autoPlaylistsMenu(user);
+        });
+
+        // 4. Playlist de um género com tempo máximo
+        utilizadorMenu.setHandler(4, () -> {
+            System.out.print("Escolha o género (POP, ROCK, JAZZ, CLASSICAL, HIP_HOP, COUNTRY, ELECTRONIC, REGGAE, BLUES, FOLK): ");
+            String genreStr = NewMenu.getScanner().nextLine().trim();
+            Song.Genre genre;
+            try {
+                genre = Song.stringToGenre(genreStr);
+            } catch (Exception e) {
+                System.out.println("Género inválido!");
+                pauseForKeyPress();
+                autoPlaylistsMenu(user);
+                return;
+            }
+            System.out.print("Tempo máximo da playlist (MM:SS): ");
+            String tempoInput = NewMenu.getScanner().nextLine().trim();
+            int maxTime = 0;
+            try {
+                String[] parts = tempoInput.split(":");
+                if (parts.length != 2) throw new IllegalArgumentException();
+                int minutos = Integer.parseInt(parts[0]);
+                int segundos = Integer.parseInt(parts[1]);
+                if (minutos < 0 || segundos < 0 || segundos >= 60) throw new IllegalArgumentException();
+                maxTime = minutos * 60 + segundos;
+            } catch (Exception e) {
+                System.out.println("Formato inválido! Use MM:SS (ex: 10:30)");
+                pauseForKeyPress();
+                autoPlaylistsMenu(user);
+                return;
+            }
+            int id = spotifum.getPlaylists().size() + 1;
+            int avg = user.averageMusicStreams();
+            AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist()
+                .generatePlaylistMaxTimeGenreSongs(spotifum.getSongs(), id, user, avg, maxTime, genre);
+            user.getLibrary().addOrReplaceAutoPlaylist(playlist);
+            spotifum.addPlaylist(playlist);
+            System.out.println("Playlist de género " + Song.genreToString(genre) + " gerada e adicionada à biblioteca!");
+            pauseForKeyPress();
+            autoPlaylistsMenu(user);
+        });
+
+        // 5. Playlist de músicas explícitas favoritas
+        utilizadorMenu.setHandler(5, () -> {
+            int id = spotifum.getPlaylists().size() + 1;
+            AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist()
+                .generatePlaylistExplicitPreferencesSongs(id, user, spotifum.getSongs());
+            user.getLibrary().addOrReplaceAutoPlaylist(playlist);
+            spotifum.addPlaylist(playlist);
+            System.out.println("Playlist de músicas explícitas favoritas gerada e adicionada à biblioteca!");
+            pauseForKeyPress();
+            autoPlaylistsMenu(user);
+        });
+
+        // 6. Listar playlists geradas automaticamente
+        utilizadorMenu.setHandler(6, () -> {
+            cleanConsole();
+            List<AutomaticallyGeneratedPlaylist> autoPlaylists = user.getLibrary().getAutoPlaylists();
+            if (autoPlaylists.isEmpty()) {
+                System.out.println("Nenhuma playlist gerada automaticamente encontrada.");
+                pauseForKeyPress();
+                autoPlaylistsMenu(user);
+                return;
+            }
+
+            System.out.println("=== Playlists Geradas Automaticamente ===");
+            for (int i = 0; i < autoPlaylists.size(); i++) {
+                AutomaticallyGeneratedPlaylist p = autoPlaylists.get(i);
+                String info = p.getName() + " (" + p.getPlaylistType() + ")";
+                if (p.getMaxTime() > 0) {
+                    int min = p.getMaxTime() / 60;
+                    int sec = p.getMaxTime() % 60;
+                    info += String.format(" [Tempo Máx: %d:%02d]", min, sec);
+                }
+                System.out.println((i + 1) + " - " + info);
+            }
+            System.out.println("0 - Voltar");
+
+            System.out.print("Selecione uma playlist para ver as músicas (ou 0 para voltar): ");
+            int escolha = -1;
+            try {
+                escolha = Integer.parseInt(NewMenu.getScanner().nextLine().trim());
+            } catch (Exception e) {
+                escolha = -1;
+            }
+
+            if (escolha == 0) {
+                autoPlaylistsMenu(user);
+                return;
+            }
+            if (escolha < 1 || escolha > autoPlaylists.size()) {
+                System.out.println("Opção inválida!");
+                pauseForKeyPress();
+                autoPlaylistsMenu(user);
+                return;
+            }
+
+            // Mostrar músicas da playlist escolhida
+            AutomaticallyGeneratedPlaylist selecionada = autoPlaylists.get(escolha - 1);
+            cleanConsole();
+            System.out.println("=== Músicas da Playlist: " + selecionada.getName() + " ===");
+            if (selecionada.getSongs().isEmpty()) {
+                System.out.println("Esta playlist não tem músicas.");
+            } else {
+                selecionada.getSongs().values().forEach(song -> {
+                    System.out.println(song.getDescription());
+                });
+            }
+            pauseForKeyPress();
+            autoPlaylistsMenu(user);
+        });
+
+        // 7. Voltar
+        utilizadorMenu.setHandler(7, () -> gerirPlaylistsTop(user));
 
         utilizadorMenu.run();
     }
@@ -913,7 +1074,7 @@ public class App {
         String[] opcoesEstatisticas = {
             "Música mais reproduzida",
             "Intérprete mais escutado",
-            "Utilizador que mais músicas ouviu",
+            "Utilizador que mais músicas ouviu num período ou desde sempre",
             "Utilizador com mais pontos",
             "Tipo de música mais reproduzida",
             "Quantidade de playlists públicas",
@@ -936,7 +1097,27 @@ public class App {
         });
 
         estatisticasMenu.setHandler(3, () -> {
-            User user = Statistics.query3(new ArrayList<>(spotifum.getUsers().values()), null, null);
+            System.out.print("Insira Data de início (AAAA-MM-DDTHH:MM) ou ENTER para desde sempre: ");
+            String startInput = NewMenu.getScanner().nextLine().trim();
+            System.out.print("Insira Data de fim (AAAA-MM-DDTHH:MM) ou ENTER para até agora: ");
+            String endInput = NewMenu.getScanner().nextLine().trim();
+
+            java.time.LocalDateTime startDate = null;
+            java.time.LocalDateTime endDate = null;
+            try {
+                if (!startInput.isEmpty()) {
+                    startDate = java.time.LocalDateTime.parse(startInput.replace(" ", "T"));
+                }
+                if (!endInput.isEmpty()) {
+                    endDate = java.time.LocalDateTime.parse(endInput.replace(" ", "T"));
+                }
+            } catch (Exception e) {
+                System.out.println("Formato de data inválido! Use AAAA-MM-DD HH:MM ou deixar vazio.");
+                pauseForKeyPress();
+                return;
+            }
+
+            User user = Statistics.query3(new ArrayList<>(spotifum.getUsers().values()), startDate, endDate);
             System.out.println("Utilizador que mais músicas ouviu: " + (user != null ? user.getUsername() : "Nenhum utilizador encontrado."));
             pauseForKeyPress();
         });

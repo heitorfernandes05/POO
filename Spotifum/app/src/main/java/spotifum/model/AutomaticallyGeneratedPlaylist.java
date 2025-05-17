@@ -20,6 +20,8 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
 
     private PlaylistType playlistType;
 
+    private int maxTime = -1; // -1 se não tiver tempo máximo
+
     public AutomaticallyGeneratedPlaylist() {
         super();
         this.playlistType = null;
@@ -42,6 +44,8 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
     public void setPlaylistType(PlaylistType playlistType) {
         this.playlistType = playlistType;
     }
+
+    public void setMaxTime(int maxTime) { this.maxTime = maxTime; }
 
     public void addSong(Song song) {
         if (song != null) {
@@ -68,6 +72,8 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         }
         return totalDuration;
     }
+
+    public int getMaxTime() { return maxTime; }
 
     public void play(User user) {
         if (getSongs().isEmpty()) {
@@ -149,8 +155,8 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         // Cria a playlist automaticamente gerada
         AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
         playlist.setId(id);
-        playlist.setPlaylistType(PlaylistType.PREFERENCES_SONGS); // Define o tipo de playlist
-        playlist.setName("Top Artists & Genres Playlist (27 Songs)");
+        playlist.setPlaylistType(PlaylistType.PREFERENCES_SONGS); 
+        playlist.setName("Preferences Playlist");
         playlist.setUser(user);
         playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
         playlist.setSongs(songs);
@@ -203,10 +209,11 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
         playlist.setId(id);
         playlist.setPlaylistType(PlaylistType.MAX_TIME_PREFERENCES_SONGS);
-        playlist.setName("Top Artists & Genres Playlist");
+        playlist.setName("Preferences Playlist - Max Time");
         playlist.setUser(user);
         playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
         playlist.setSongs(songs);
+        playlist.setMaxTime(maxTime); 
     
         return playlist;
     }
@@ -236,6 +243,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         playlist.setUser(user);
         playlist.setPrivacy(PlaylistPrivacy.PRIVATE);
         playlist.setSongs(songs);
+        playlist.setMaxTime(maxTime);
 
         return playlist;
     }
@@ -281,7 +289,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         AutomaticallyGeneratedPlaylist playlist = new AutomaticallyGeneratedPlaylist();
         playlist.setId(id);
         playlist.setPlaylistType(AutomaticallyGeneratedPlaylist.PlaylistType.EXPLICIT_PREFERENCES_SONGS); // Define o tipo de playlist
-        playlist.setName("Explicit Songs Playlist (27 Songs)");
+        playlist.setName("Explicit Songs Playlist");
         playlist.setUser(user);
         playlist.setPrivacy(Playlist.PlaylistPrivacy.PRIVATE);
         playlist.setSongs(songs);
