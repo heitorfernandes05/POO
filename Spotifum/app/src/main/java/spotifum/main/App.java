@@ -862,9 +862,6 @@ public class App {
                 System.out.printf("=== A Tocar Álbum %s ===\n", album.getTitle());
                 System.out.println("Modo shuffle " + (shuffle ? "ativado" : "desativado") + ".");
                 
-                if (shuffle) {
-                    queueNumber = (int) (Math.random() * album.getSongCount());
-                }
                 int songID = albumID * 100 + queueNumber + 1;
                 System.out.println(queue.get(queueNumber));
                 Song currentSong = album.getSong(songID);
@@ -875,33 +872,49 @@ public class App {
                 } else if (control == 1) {
                     if (!shuffle) {
                         queueNumber++;
-                    } else {
-                        if (queueNumber < album.getSongCount()) {
-                            queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, album.getSongCount());
-                        } else {
+                        if (queueNumber >= album.getSongCount()) {
                             System.out.println("Fim do álbum.");
-                            break;
+                            queueNumber = album.getSongCount();
                         }
+                    } 
+                    else if (shuffle && queueNumber >= album.getSongCount() - 1) {
+                        System.out.println("Fim do álbum.");
+                        queueNumber = album.getSongCount();
+                    } else {
+                        queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, album.getSongCount());
                     }
                 } else if (control == 2) {
                     if (!shuffle) {
                         queueNumber--;
+                        if (queueNumber < 0) {
+                            System.out.println("Início do álbum.");
+                            queueNumber = 0;
+                        }
+                    } 
+                    else if (shuffle && queueNumber <=1) {
+                        System.out.println("Início do álbum.");
+                        queueNumber = 0;
                     } else {
                         queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber);
                     }
-                    if (queueNumber < 0) {
-                        System.out.println("Início do álbum.");
-                        queueNumber = 0;
-                    }
                 } else if (control == 3) {
                     shuffle = !shuffle;
+                    queueNumber = (int) (Math.random() * album.getSongCount());
                 } else if (control == 4) {
                     shuffle = !shuffle;
-                    queueNumber = ThreadLocalRandom.current().nextInt(queueNumber, album.getSongCount());
+                    queueNumber = ThreadLocalRandom.current().nextInt(queueNumber+1, album.getSongCount());
+                    if (queueNumber >= album.getSongCount()) {
+                        System.out.println("Fim do álbum.");
+                        break;
+                    }
                 } else if (control == 5) {
                     shuffle = !shuffle;
-                    queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber);
-
+                    if (queueNumber == 0) {
+                        System.out.println("Início do álbum.");
+                        queueNumber = 0;
+                    } else {
+                        queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber-1);
+                    }
                 } else if (control >= 10 && control <= album.getSongCount() * 10) {
                     queueNumber = (control / 10) - 1;
                 }
