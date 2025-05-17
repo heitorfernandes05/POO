@@ -23,6 +23,8 @@ import spotifum.model.Song;
 import spotifum.model.SubscriptionPlan;
 import spotifum.model.User;
 import spotifum.model.UserMadePlaylist;
+import spotifum.model.ExplicitSong;
+import spotifum.model.MultimediaSong;
 
 public class Spotifum implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -158,23 +160,53 @@ public class Spotifum implements Serializable {
 
     // Função para buscar playlists dos users
 
-    public List<Playlist> getPlaylistsForUser(User user) {
-        List<Playlist> playlistsForUser = new ArrayList<>();
-    
+    public HashMap<Integer, Playlist> getPlaylistsForUser(User user) {
         if (user.getUsername().equals("admin")) {
             // Retorna todas as playlists do sistema
-            playlistsForUser.addAll(playlists.values());
+            return playlists;
         } else {
-            // Adiciona playlists privadas do usuário
-            playlistsForUser.addAll(user.getLibrary().getUserPlaylists());
-    
-            // Adiciona playlists públicas disponíveis para todos
-            playlists.values().stream()
-                .filter(playlist -> playlist instanceof UserMadePlaylist && playlist.getPrivacy() == Playlist.PlaylistPrivacy.PUBLIC)
-                .forEach(playlistsForUser::add);
+            // Retorna as playlists da biblioteca do usuário
+            HashMap<Integer, Playlist> userPlaylists = new HashMap<>();
+            for (Playlist playlist :playlists.values()) {
+                if (playlist.getUser().getUsername().equals(user.getUsername())) {
+                    userPlaylists.put(playlist.getId(), playlist.clone());
+                }
+            }
+            return userPlaylists;
         }
-    
-        return playlistsForUser;
+    }
+
+
+    // Função para buscar todas as playlists públicas
+    public HashMap<Integer, Playlist> getPublicPlaylists() {
+        HashMap<Integer, Playlist> publicPlaylists = new HashMap<>();
+        for (Playlist playlist : playlists.values()) {
+            if (playlist.getPrivacy() == Playlist.PlaylistPrivacy.PUBLIC) {
+                publicPlaylists.put(playlist.getId(), playlist.clone());
+            }
+        }
+        return publicPlaylists;
+    }
+
+
+    // Função para buscar as músicas de uma playlist
+    public List<Song> getSongsFromPlaylist(int playlistID) throws IllegalArgumentException {
+        Playlist playlist = getPlaylist(playlistID);
+
+        if (playlist == null) {
+            throw new IllegalArgumentException("Erro: Não existe uma playlist com o ID " + playlistID + ".");
+        }
+
+        if (playlist.getPrivacy() != Playlist.PlaylistPrivacy.PUBLIC) {
+            throw new IllegalArgumentException("Erro: Apenas playlists públicas podem ser acessadas.");
+        }
+
+        // Retorna uma lista clonada das músicas
+        List<Song> clonedSongs = new ArrayList<>();
+        for (Song song : playlist.getSongs().values()) {
+            clonedSongs.add(song.clone());
+        }
+        return clonedSongs;
     }
 
 
@@ -222,7 +254,7 @@ public class Spotifum implements Serializable {
     // FUNÇÃO PARA VALIDAR OS INPUTS
     public static void validateInputNotEmpty(String input) throws IllegalArgumentException {
         if (input == null || input.trim().isEmpty()) {
-            throw new IllegalArgumentException("Erro: Entrada vazia. Por favor, insira um valor válido.");
+            throw new IllegalArgumentException("Erro: Entrada vazia. Por favor, insira um valor válido.\n");
         }
     }
 
@@ -230,31 +262,33 @@ public class Spotifum implements Serializable {
 
     // FUNÇÃO PARA REALIZAR O LOGIN
 
-    public void realizarLogin(String username, String password) throws IllegalArgumentException {
-        if (username.equals("admin") && password.equals("admin")) {
-            App.menuAdmin();
-            return;
-        }
+    public void realizarLogin(String username, String password) {
+        try {
+            // Verifica se o username existe
+            User user = this.getUser(username);
+            if (user == null) {
+                throw new IllegalArgumentException("Erro: Nome de utilizador não encontrado.");
+            }
 
-        User user = this.getUser(username);
-        if (user == null) {
-            throw new IllegalArgumentException("Erro: Nome de utilizador não encontrado.");
-        }
+            // Verifica se a palavra-passe está correta
+            if (!user.getPassword().equals(password)) {
+                throw new IllegalArgumentException("Erro: Palavra-passe inválida.");
+            }
 
-        if (!user.getPassword().equals(password)) {
-            throw new IllegalArgumentException("Erro: Palavra-passe inválida.");
-        }
-
-        // Verifica o tipo de subscrição do utilizador e redireciona para o menu correspondente
-        SubscriptionPlan plan = user.getPlan();
-        if (plan instanceof FreePlan) {
-            App.menuUtilizadorFree(user);
-        } else if (plan instanceof PremiumBasePlan) {
-            App.menuUtilizadorPremium(user);
-        } else if (plan instanceof PremiumTopPlan) {
-            App.menuUtilizadorPremium(user);
-        } else {
-            throw new IllegalArgumentException("Erro: Tipo de subscrição desconhecido.");
+            // Verifica o tipo de subscrição do utilizador e redireciona para o menu correspondente
+            SubscriptionPlan plan = user.getPlan();
+            if (plan instanceof FreePlan) {
+                App.menuUtilizadorFree(user);
+            } else if (plan instanceof PremiumBasePlan) {
+                App.menuUtilizadorPremium(user);
+            } else if (plan instanceof PremiumTopPlan) {
+                App.menuUtilizadorPremium(user);
+            } else {
+                throw new IllegalArgumentException("Erro: Tipo de subscrição desconhecido.");
+            }
+        } catch (IllegalArgumentException e) {
+            // Exibe a mensagem de erro no terminal
+            throw new IllegalArgumentException(e.getMessage());
         }
     }
 
@@ -346,7 +380,6 @@ public class Spotifum implements Serializable {
 
 
     // FUNÇÃO PARA REMOVER ALBUM DA BIBLIOTECA
-
     public void removeAlbumFromLibrary(User user, int albumID) throws IllegalArgumentException {
         Album album = user.getLibrary().getAlbums().stream()
                 .filter(a -> a.getId() == albumID)
@@ -363,20 +396,9 @@ public class Spotifum implements Serializable {
 
 
     // FUNÇÃO PARA CRIAR PLAYLISTS
-
-    public void createPlaylist(User user, String playlistName, Playlist.PlaylistPrivacy privacy, List<Integer> songIDs) {
+    public void createPlaylist(User user, String playlistName, Playlist.PlaylistPrivacy privacy) {
         int playlistID = getNextAvailableId(playlists); // Gera o próximo ID disponível
         UserMadePlaylist newPlaylist = new UserMadePlaylist(playlistID, playlistName, user, privacy, new LinkedHashMap<>());
-
-        // Adiciona as músicas à playlist
-        for (int songID : songIDs) {
-            Song song = getSong(songID);
-            if (song != null) {
-                newPlaylist.addSong(song);
-            } else {
-                throw new IllegalArgumentException("Erro: Não existe uma música com o ID " + songID + ".");
-            }
-        }
 
         // Adiciona a playlist à biblioteca do usuário
         user.getLibrary().addUserPlaylist(newPlaylist);
@@ -387,7 +409,6 @@ public class Spotifum implements Serializable {
 
 
     // ADICIONAR PLAYLIST A BIBLIOTECA
-
     public void addPlaylistToLibrary(User user, int playlistID) throws IllegalArgumentException {
         Playlist playlist = getPlaylist(playlistID); // Obtém a playlist pelo ID
         if (playlist == null) {
@@ -498,7 +519,7 @@ public class Spotifum implements Serializable {
     
 
     // FUNÇÃO PARA ADICIONAR MUSICA A ALBUM
-    public void addSongToAlbum(int albumID, String songName, String artistName, String publisher, String lyrics, String musicNotation, String genreString, int duration) throws IllegalArgumentException {
+    public void addSongToAlbum(int albumID, String songName, String artistName, String publisher, String lyrics, String musicNotation, String genreString, int duration, String multimediaString, int type) throws IllegalArgumentException {
 
         Album album = getAlbum(albumID); // Obtém o álbum pelo ID
         if (album == null) {
@@ -520,11 +541,27 @@ public class Spotifum implements Serializable {
     
         // Cria a nova música
         int songID = getNextAvailableSongId(songsAlbum, albumID); // Gera o próximo ID disponível
-        Song song = new Song(songID, album.getTitle(), songName, artist, publisher, lyrics, musicNotation, genre, duration, 0);
-    
-        // Adiciona a música ao álbum e ao sistema
-        album.addSong(song);
-        addSong(song);
+
+        switch (type) {
+            case 1:
+                ExplicitSong song1 = new ExplicitSong(songID, album.getTitle(), songName, artist, publisher, lyrics, musicNotation, genre, duration, 0);
+                album.addSong(song1);
+                addSong(song1);
+                break;
+            case 2:
+                MultimediaSong song2 = new MultimediaSong(songID, album.getTitle(), songName, artist, publisher, lyrics, musicNotation, genre, duration, 0, multimediaString);
+                album.addSong(song2);
+                addSong(song2);
+                break;
+            case 3:
+
+                Song song = new Song(songID, album.getTitle(), songName, artist, publisher, lyrics, musicNotation, genre, duration, 0);
+                album.addSong(song);
+                addSong(song);
+                break;
+            default:
+                throw new IllegalArgumentException("Erro: Tipo de música inválido. Por favor, insira 1 (Explícita), 2 (Multimídia) ou 3 (Normal).");
+        }
     }
 
 
@@ -548,6 +585,18 @@ public class Spotifum implements Serializable {
     }
 
 
+    // FUNÇÃO PARA DETERMINAR A PRIVACIDADE DA PLAYLIST
+    public Playlist.PlaylistPrivacy determinePlaylistPrivacy(int privacyOption) {
+        if (privacyOption == 1) {
+            return Playlist.PlaylistPrivacy.PUBLIC;
+        } else if (privacyOption == 2) {
+            return Playlist.PlaylistPrivacy.PRIVATE;
+        } else {
+            throw new IllegalArgumentException("Erro: Opção inválida. Por favor, escolha 1 (Pública) ou 2 (Privada).");
+        }
+    }
+
+
     // FUNÇÃO PARA ENCONTRAR O PROXIMO ID DISPONÍVEL
     private int getNextAvailableId(HashMap<Integer, ?> map) {
         int id = 1; 
@@ -564,5 +613,28 @@ public class Spotifum implements Serializable {
         }
         return id;
     }
+
+
+    // Função para atualizar um usuário
+    public void updateUser(User user, String oldUsername) {
+            users.remove(oldUsername);
+    
+            // Adiciona o usuário com o novo username
+            users.put(user.getUsername(), user.clone());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Spotifum)) return false;
+        Spotifum spotifum = (Spotifum) o;
+        return users.equals(spotifum.users) &&
+                songs.equals(spotifum.songs) &&
+                albums.equals(spotifum.albums) &&
+                playlists.equals(spotifum.playlists) &&
+                artists.equals(spotifum.artists);
+    }
+
+
 
 }

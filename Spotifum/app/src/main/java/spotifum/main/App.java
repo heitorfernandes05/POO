@@ -11,13 +11,15 @@ import spotifum.service.UploadData;
 import spotifum.model.PremiumBasePlan;
 import spotifum.model.PremiumTopPlan;
 import spotifum.model.Playlist;
+import spotifum.model.FreePlan;
+
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -77,18 +79,25 @@ public class App {
     public static void menuLogin() {
         cleanConsole();
         System.out.println("=== Login ===");
-
-        System.out.print("Nome de utilizador: ");
+    
+        System.out.println("Nome de utilizador: ");
         String username = NewMenu.getScanner().nextLine();
         cleanConsole();
 
         System.out.println("=== Login ===");
-        System.out.print("Palavra-passe: ");
+        System.out.println("Palavra-passe: ");
         String password = NewMenu.getScanner().nextLine();
         cleanConsole();
 
         // Chama a função realizarLogin
-        spotifum.realizarLogin(username, password);
+        try{
+            spotifum.realizarLogin(username, password);
+        } catch (IllegalArgumentException e){
+            System.out.println(e.getMessage());
+            pauseForKeyPress();
+            return;
+        }
+
     }
 
     public static void menuRegister() {
@@ -135,16 +144,18 @@ public class App {
     public static void menuUtilizadorFree(User currentUser) {
         cleanConsole();
         String[] opcoesUtilizador = {
-                "🎵 Listar Músicas",
-                "🎼 Tocar Música Aleatória",
-                "🔙 Log out"
+            "🎵 Listar Músicas",
+            "🎼 Tocar Música Aleatória",
+            "⚙️\tGerir Perfil",
+            "🔙 Log out"
         };
 
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Menu Utilizador FREE ===");
 
         utilizadorMenu.setHandler(1, App::listarMusicas);
         utilizadorMenu.setHandler(2, () -> playRandomSong(currentUser)); // Passa o utilizador atual
-        utilizadorMenu.setHandler(3, App::menuInicial);
+        utilizadorMenu.setHandler(3, () -> gerirPerfil(currentUser)); // Passa o utilizador atual
+        utilizadorMenu.setHandler(4, App::menuInicial);
 
         utilizadorMenu.run();
     }
@@ -153,10 +164,12 @@ public class App {
     public static void menuUtilizadorPremium(User currentUser) {
         cleanConsole();
         String[] opcoesUtilizador = {
-                "🎵 Listar Músicas",
-                "📜 Listar Álbuns existentes",
-                "📚 Aceder Biblioteca",
-                "🔙 Log out"
+            "🎵 Listar Músicas",
+            "📜 Listar Álbuns existentes",
+            "📋 Listar Playlists Públicas",
+            "📚 Aceder Biblioteca",
+            "⚙️\tGerir Perfil",
+            "🔙 Log out"
         };
 
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Menu Utilizador PREMIUM===");
@@ -165,8 +178,10 @@ public class App {
 
         utilizadorMenu.setHandler(1, App::listarMusicas);
         utilizadorMenu.setHandler(2, () -> listarAlbunsBiblioteca(admin));
-        utilizadorMenu.setHandler(3, () -> biblioteca(currentUser));
-        utilizadorMenu.setHandler(4, App::menuInicial);
+        utilizadorMenu.setHandler(3, () -> listarPlaylistsPublicas());
+        utilizadorMenu.setHandler(4, () -> biblioteca(currentUser));
+        utilizadorMenu.setHandler(5, () -> gerirPerfil(currentUser));
+        utilizadorMenu.setHandler(6, App::menuInicial);
 
         utilizadorMenu.run();
     }
@@ -219,20 +234,22 @@ public class App {
     public static void gerirPlaylistsBase(User user) {
         cleanConsole();
         String[] opcoesUtilizador = {
-                "📝 Criar e adicionar Playlist",
-                "➕ Adicionar Playlist pública à biblioteca",
-                "📋 Listar Playlists da biblioteca",
-                "❌ Remover Playlist",
-                "🔙 Voltar"
+            "📝 Criar Playlist",
+            "➕ Adicionar Música à Playlist",
+            "➕ Adicionar Playlist pública à biblioteca",
+            "📋 Listar Playlists da biblioteca",
+            "❌ Remover Playlist",
+            "🔙 Voltar"
         };
 
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Gestão das Playlists PREMIUM_BASE ===");
 
         utilizadorMenu.setHandler(1, () -> criarPlaylist(user));
-        utilizadorMenu.setHandler(2, () -> addPlaylistToLibrary(user));
-        utilizadorMenu.setHandler(3, () -> displayPlaylistsBiblioteca(user));
-        utilizadorMenu.setHandler(4, () -> deletePlaylist(user));
-        utilizadorMenu.setHandler(5, () -> biblioteca(user));
+        utilizadorMenu.setHandler(2, () -> addSongToPlaylist(user));
+        utilizadorMenu.setHandler(3, () -> addPlaylistToLibrary(user));
+        utilizadorMenu.setHandler(4, () -> displayPlaylistsBiblioteca(user));
+        utilizadorMenu.setHandler(5, () -> deletePlaylist(user));
+        utilizadorMenu.setHandler(6, () -> biblioteca(user));
 
         utilizadorMenu.run();
     }
@@ -265,18 +282,20 @@ public class App {
     public static void UserMadeMenu(User user) {
         cleanConsole();
         String[] opcoesUtilizador = {
-                "➕ Adicionar Música à Playlist",
-                "❌ Remover Música da Playlist",
-                "📜 Listar Playlists criadas por ti",
-                "🔙 Voltar"
+            "📝 Criar Playlist",
+            "➕ Adicionar Música à Playlist",
+            "❌ Remover Música da Playlist",
+            "📜 Listar Playlists criadas por ti",
+            "🔙 Voltar"
         };
 
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Gestão das Playlists criadas por ti ===");
 
-        utilizadorMenu.setHandler(1, () -> addSongToPlaylist(user));
-        utilizadorMenu.setHandler(2, () -> removerMusicaPlaylist(user));
-        utilizadorMenu.setHandler(3, () -> displayPlaylistsBiblioteca(user));
-        utilizadorMenu.setHandler(4, () -> gerirPlaylistsTop(user));
+        utilizadorMenu.setHandler(1, () -> criarPlaylist(user));
+        utilizadorMenu.setHandler(2, () -> addSongToPlaylist(user));
+        utilizadorMenu.setHandler(3, () -> removerMusicaPlaylist(user));
+        utilizadorMenu.setHandler(4, () -> displayPlaylistsBiblioteca(user));
+        utilizadorMenu.setHandler(5, () -> gerirPlaylistsTop(user));
 
         utilizadorMenu.run();
     }
@@ -288,7 +307,7 @@ public class App {
 
         int playlistID;
         while (true) {
-            System.out.print("Digite o ID da Playlist (ou 0 para finalizar): \n");
+            System.out.println("Digite o ID da Playlist (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim();
 
             try {
@@ -340,7 +359,7 @@ public class App {
 
         int playlistID;
         while (true) {
-            System.out.print("Digite o ID da Playlist (ou 0 para finalizar): \n");
+            System.out.println("Digite o ID da Playlist (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim();
 
             try {
@@ -358,7 +377,7 @@ public class App {
 
         int songID;
         while (true) {
-            System.out.print("Digite o ID da Música para remover (ou 0 para finalizar): \n");
+            System.out.println("Digite o ID da Música para remover (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim();
 
             try {
@@ -669,7 +688,8 @@ public class App {
             pauseForKeyPress();
         } else {
             spotifum.getUsers().forEach((username, user) -> {
-                System.out.println("Nome de utilizador: " + username);
+                System.out.println(username+"\n");
+                System.out.println("Nome de utilizador: " + user.getUsername());
                 System.out.println("Nome: " + user.getName());
                 System.out.println("Email: " + user.getEmail());
                 System.out.println("Endereço: " + user.getAddress());
@@ -736,7 +756,7 @@ public class App {
 
         int albumID = 0;
         while (true) {
-            System.out.print("Digite o ID do álbum: ");
+            System.out.println("Digite o ID do álbum: ");
             String input = NewMenu.getScanner().nextLine().trim();
 
             try {
@@ -747,25 +767,46 @@ public class App {
                 System.out.println(e.getMessage());
             }
         }
-
-        System.out.print("Digite o nome da música: ");
+    
+        System.out.println("Digite o nome da música: ");
         String songName = NewMenu.getScanner().nextLine().trim();
-
-        System.out.print("Digite o nome do artista: ");
+    
+        System.out.println("Digite o nome do artista: ");
         String artistName = NewMenu.getScanner().nextLine().trim();
-
-        System.out.print("Digite o nome da editora: ");
+    
+        System.out.println("Digite o nome da editora: ");
         String publisher = NewMenu.getScanner().nextLine().trim();
-
-        System.out.print("Digite a letra da música: ");
+    
+        System.out.println("Digite a letra da música: ");
         String lyrics = NewMenu.getScanner().nextLine().trim();
-
-        System.out.print("Digite a notação musical: ");
+    
+        System.out.println("Digite a notação musical: ");
         String musicNotation = NewMenu.getScanner().nextLine().trim();
 
         System.out.print("Digite o género da música: ");
         String genreString = NewMenu.getScanner().nextLine().trim();
 
+        System.out.println("Digite se é uma música explícita(1), multimédia(2) ou normal(3): ");
+        String typeInput = NewMenu.getScanner().nextLine().trim();
+
+        String multimediaContent = "";
+        int type = 0;
+
+
+        if(typeInput.equals("1")) {
+            type = 1;
+        } else if(typeInput.equals("2")) {
+            type = 2;
+            System.out.println("Digite o conteúdo multimédia: ");
+            multimediaContent = NewMenu.getScanner().nextLine().trim();
+        } else if (typeInput.equals("3")) {
+            type = 3;
+        } else {
+            System.out.println("Tipo inválido. Por favor, insira 1, 2 ou 3.");
+            return;
+            
+        }
+    
         int duration = 0;
         while (true) {
             System.out.print("Digite a duração da música (em segundos): ");
@@ -782,8 +823,7 @@ public class App {
 
         try {
             // Chama a função de Spotifum para adicionar a música ao álbum
-            spotifum.addSongToAlbum(albumID, songName, artistName, publisher, lyrics, musicNotation, genreString,
-                    duration);
+            spotifum.addSongToAlbum(albumID, songName, artistName, publisher, lyrics, musicNotation, genreString, duration, multimediaContent, type);
             System.out.println("Música adicionada ao álbum com sucesso!\n");
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
@@ -796,19 +836,19 @@ public class App {
     public static void criarAlbum() {
         cleanConsole();
         System.out.println("=== Criar Álbum ===");
-
-        System.out.print("Digite o título do álbum: ");
+    
+        System.out.println("Digite o título do álbum: ");
         String title = NewMenu.getScanner().nextLine().trim();
-
-        System.out.print("Digite o nome do artista: ");
+    
+        System.out.println("Digite o nome do artista: ");
         String artistName = NewMenu.getScanner().nextLine().trim();
-
-        System.out.print("Digite o nome da editora: ");
+    
+        System.out.println("Digite o nome da editora: ");
         String publisher = NewMenu.getScanner().nextLine().trim();
 
         int year = 0;
         while (true) {
-            System.out.print("Digite o ano de lançamento: ");
+            System.out.println("Digite o ano de lançamento: ");
             String input = NewMenu.getScanner().nextLine().trim();
 
             try {
@@ -841,7 +881,7 @@ public class App {
         System.out.println("=== Remover Álbum ===");
 
         while (true) {
-            System.out.print("Digite o ID do álbum para remover (ou 0 para finalizar): \n");
+            System.out.println("Digite o ID do álbum para remover (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim();
 
             try {
@@ -879,19 +919,21 @@ public class App {
             List<Album> albumsLibrary = currentUser.getLibrary().getAlbums();
             if (albumsLibrary.isEmpty()) {
                 System.out.println("Nenhum álbum encontrado na biblioteca.\n");
+                pauseForKeyPress();
                 return;
             }
             albumsLibrary.forEach(album -> {
                 System.out.println(album.getDescription());
                 System.out.println("--------------------------\n");
             });
-            System.out.print("Digite o ID do álbum para tocar (ou 0 para finalizar): \n");
+            System.out.println("Digite o ID do álbum para tocar (ou 0 para finalizar): \n");
             String input = NewMenu.getScanner().nextLine().trim();
             Spotifum.validateInputNotEmpty(input);
             int albumID = Integer.parseInt(input);
             
             if (albumID == 0) {
                 System.out.println("Operação finalizada.\n");
+                pauseForKeyPress();
                 return;
             }
 
@@ -908,9 +950,6 @@ public class App {
                 System.out.printf("=== A Tocar Álbum %s ===\n", album.getTitle());
                 System.out.println("Modo shuffle " + (shuffle ? "ativado" : "desativado") + ".");
                 
-                if (shuffle) {
-                    queueNumber = (int) (Math.random() * album.getSongCount());
-                }
                 int songID = albumID * 100 + queueNumber + 1;
                 System.out.println(queue.get(queueNumber));
                 Song currentSong = album.getSong(songID);
@@ -921,33 +960,49 @@ public class App {
                 } else if (control == 1) {
                     if (!shuffle) {
                         queueNumber++;
-                    } else {
-                        if (queueNumber < album.getSongCount()) {
-                            queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, album.getSongCount());
-                        } else {
+                        if (queueNumber >= album.getSongCount()) {
                             System.out.println("Fim do álbum.");
-                            break;
+                            queueNumber = album.getSongCount();
                         }
+                    } 
+                    else if (shuffle && queueNumber >= album.getSongCount() - 1) {
+                        System.out.println("Fim do álbum.");
+                        queueNumber = album.getSongCount();
+                    } else {
+                        queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, album.getSongCount());
                     }
                 } else if (control == 2) {
                     if (!shuffle) {
                         queueNumber--;
+                        if (queueNumber < 0) {
+                            System.out.println("Início do álbum.");
+                            queueNumber = 0;
+                        }
+                    } 
+                    else if (shuffle && queueNumber <=1) {
+                        System.out.println("Início do álbum.");
+                        queueNumber = 0;
                     } else {
                         queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber);
                     }
-                    if (queueNumber < 0) {
-                        System.out.println("Início do álbum.");
-                        queueNumber = 0;
-                    }
                 } else if (control == 3) {
                     shuffle = !shuffle;
+                    queueNumber = (int) (Math.random() * album.getSongCount());
                 } else if (control == 4) {
                     shuffle = !shuffle;
-                    queueNumber = ThreadLocalRandom.current().nextInt(queueNumber, album.getSongCount());
+                    queueNumber = ThreadLocalRandom.current().nextInt(queueNumber+1, album.getSongCount());
+                    if (queueNumber >= album.getSongCount()) {
+                        System.out.println("Fim do álbum.");
+                        break;
+                    }
                 } else if (control == 5) {
                     shuffle = !shuffle;
-                    queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber);
-
+                    if (queueNumber == 0) {
+                        System.out.println("Início do álbum.");
+                        queueNumber = 0;
+                    } else {
+                        queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber-1);
+                    }
                 } else if (control >= 10 && control <= album.getSongCount() * 10) {
                     queueNumber = (control / 10) - 1;
                 }
@@ -983,7 +1038,7 @@ public class App {
         System.out.println("=== Adicionar Álbum à Biblioteca ===");
 
         while (true) {
-            System.out.print("Digite o ID do álbum para adicionar à biblioteca (ou 0 para finalizar): \n");
+            System.out.println("Digite o ID do álbum para adicionar à biblioteca (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim(); // Lê a entrada e remove espaços em branco
 
             try {
@@ -1035,7 +1090,7 @@ public class App {
         System.out.println("=== Remover Playlist ===");
 
         while (true) {
-            System.out.print("Digite o ID da playlist para remover (ou 0 para finalizar): \n");
+            System.out.println("Digite o ID da playlist para remover (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim(); // Lê a entrada e remove espaços em branco
 
             try {
@@ -1060,18 +1115,19 @@ public class App {
         pauseForKeyPress();
     }
 
-    // LISTAR AS PLAYLISTS DAS BIBLIOTECAS
-    public static void displayPlaylistsBiblioteca(User user) {
+
+    // LISTAR PLAYLISTS PÚBLICAS
+    public static void listarPlaylistsPublicas() {
         cleanConsole();
-        System.out.println("=== Lista de Playlists ===\n");
-
-        // Obtém as playlists relevantes para o usuário
-        List<Playlist> playlists = spotifum.getPlaylistsForUser(user);
-
+        System.out.println("=== Lista de Playlists Públicas ===");
+    
+        // Obtém as playlists públicas
+        HashMap<Integer, Playlist> playlists = spotifum.getPublicPlaylists();
+    
         if (playlists.isEmpty()) {
-            System.out.println("Nenhuma playlist encontrada.\n");
+            System.out.println("Nenhuma playlist pública encontrada.\n");
         } else {
-            playlists.forEach(playlist -> {
+            playlists.forEach((id, playlist) -> {
                 System.out.println("- Nome: " + playlist.getName() + " (ID: " + playlist.getId() + ")");
                 System.out.println("  Criador: " + playlist.getUser().getUsername());
                 System.out.println("  Privacidade: " + playlist.getPrivacy());
@@ -1080,72 +1136,112 @@ public class App {
                 System.out.println("--------------------------");
             });
         }
-
+    
         pauseForKeyPress();
     }
 
+
+    // LISTAR AS PLAYLISTS DAS BIBLIOTECAS
+    public static void displayPlaylistsBiblioteca(User user) {
+        cleanConsole();
+        System.out.println("=== Lista de Playlists ===\n");
+
+        // Obtém as playlists relevantes para o usuário
+        HashMap<Integer, Playlist> playlists = spotifum.getPlaylistsForUser(user);
+    
+        if (playlists.isEmpty()) {
+            System.out.println("Nenhuma playlist encontrada.\n");
+        } else {
+            playlists.forEach((id, playlist) -> {
+                System.out.println("- Nome: " + playlist.getName() + " (ID: " + playlist.getId() + ")");
+                System.out.println("  Criador: " + playlist.getUser().getUsername());
+                System.out.println("  Privacidade: " + playlist.getPrivacy());
+                System.out.println("  Número de músicas: " + playlist.getSongCount());
+                System.out.println("  Duração total: " + playlist.getTotalDuration() + " segundos");
+                System.out.println("--------------------------");
+            });
+            while (true) {
+                System.out.println("Digite o ID de uma playlist para visualizar suas músicas (ou 0 para finalizar): ");
+                String input = NewMenu.getScanner().nextLine().trim();
+    
+                try {
+                    Spotifum.validateInputNotEmpty(input);
+                    int playlistID = Integer.parseInt(input);
+    
+                    if (playlistID == 0) {
+                        System.out.println("Operação finalizada.\n");
+                        break;
+                    }
+    
+                    if (!playlists.containsKey(playlistID)) {
+                        System.out.println("Erro: O ID fornecido não corresponde a nenhuma playlist listada.");
+                        continue;
+                    }
+
+                    // Obtém as músicas da playlist pública
+                    List<Song> songs = spotifum.getSongsFromPlaylist(playlistID);
+    
+                    if (songs.isEmpty()) {
+                        System.out.println("Nenhuma música encontrada nesta playlist.\n");
+                    } else {
+                        System.out.println("=== Músicas da Playlist ===");
+                        songs.forEach(song -> {
+                            System.out.println(song.getDescription());
+                            System.out.println("--------------------------");
+                        });
+                    }
+                } catch (NumberFormatException e) {
+                    System.out.println("Erro: Entrada inválida. Por favor, insira um número válido.");
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
+        }
+    
+        pauseForKeyPress();
+    }
+
+    
     // CRIAR E ADICIONAR PLAYLIST
     public static void criarPlaylist(User user) {
         cleanConsole();
         System.out.println("=== Criar Playlist ===");
-
+    
         // Solicita o nome da playlist
-        System.out.print("Digite o nome da playlist: ");
-        String playlistName = NewMenu.getScanner().nextLine();
+        System.out.println("Digite o nome da playlist: ");
+        String playlistName = NewMenu.getScanner().nextLine().trim();
         cleanConsole();
-
+    
         Playlist.PlaylistPrivacy privacy;
-
+    
         // Verifica o plano do utilizador
         if (user.getPlan() instanceof PremiumTopPlan) {
-            // Permite escolher entre pública e privada
             System.out.println("Escolha a privacidade da playlist:");
             System.out.println("1 - Pública");
             System.out.println("2 - Privada");
             int privacyOption = Integer.parseInt(NewMenu.getScanner().nextLine());
             cleanConsole();
-
-            if (privacyOption == 1) {
-                privacy = Playlist.PlaylistPrivacy.PUBLIC;
-            } else if (privacyOption == 2) {
-                privacy = Playlist.PlaylistPrivacy.PRIVATE;
-            } else {
-                System.out.println("Opção inválida. Definindo como privada por padrão.\n");
-                privacy = Playlist.PlaylistPrivacy.PRIVATE;
+        
+            try {
+                privacy = spotifum.determinePlaylistPrivacy(privacyOption);
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+                pauseForKeyPress();
+                return;
             }
         } else {
-            // Define automaticamente como privada
             System.out.println("Utilizadores com plano PREMIUM_BASE só podem criar playlists privadas.\n");
             privacy = Playlist.PlaylistPrivacy.PRIVATE;
         }
-
-        // Coleta os IDs das músicas
-        List<Integer> songIDs = new ArrayList<>();
-        System.out.println("Adicione músicas à playlist. Digite o ID da música ou 0 para finalizar:");
-        while (true) {
-            System.out.print("ID da música: ");
-            String input = NewMenu.getScanner().nextLine().trim();
-
-            try {
-                Spotifum.validateInputNotEmpty(input);
-                int songID = Integer.parseInt(input);
-                if (songID == 0) {
-                    break;
-                }
-                songIDs.add(songID);
-            } catch (NumberFormatException e) {
-                System.out.println("Erro: Entrada inválida. Por favor, insira um número válido ou 0 para finalizar.\n");
-            }
-        }
-
-        // Chama a função de Spotifum para criar a playlist
+    
         try {
-            spotifum.createPlaylist(user, playlistName, privacy, songIDs);
-            System.out.println("Playlist criada e adicionada à biblioteca com sucesso!\n");
+            // Chama a função de Spotifum para criar a playlist com uma lista vazia de músicas
+            spotifum.createPlaylist(user, playlistName, privacy);
+            System.out.println("Playlist criada com sucesso!");
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
-
+    
         pauseForKeyPress();
     }
 
@@ -1155,7 +1251,7 @@ public class App {
         System.out.println("=== Adicionar Playlist à Biblioteca ===");
 
         while (true) {
-            System.out.print("Digite o ID da playlist para adicionar à biblioteca (ou 0 para finalizar): \n");
+            System.out.println("Digite o ID da playlist para adicionar à biblioteca (ou 0 para finalizar): ");
             String input = NewMenu.getScanner().nextLine().trim(); // Lê a entrada e remove espaços em branco
 
             try {
@@ -1375,5 +1471,100 @@ public class App {
         System.out.println("Música terminou.\n");
         return returnValue;
     }
+
+
+    // Função para gerir perfil do utilizador
+    public static void gerirPerfil(User user){
+        while(true){
+            cleanConsole();
+            System.out.println(user.getProfileDetails().toString());
+            String input = NewMenu.getScanner().nextLine().trim();
+
+            String oldUsername = user.getUsername();
+
+            try {
+                Spotifum.validateInputNotEmpty(input);
+                int opcao = Integer.parseInt(input);
+
+                if (opcao == 0){
+                    System.out.println("Operação finalizada.\n");
+                    break;
+                }
+                
+                switch (opcao) {
+                    case 1:
+                        System.out.println("Digite o novo nome: ");
+                        String newName = NewMenu.getScanner().nextLine().trim();
+                        user.setName(newName);
+                        spotifum.updateUser(user,oldUsername);
+                        System.out.println("Nome atualizado com sucesso!");
+                        break;
+                    case 2:
+                        System.out.println("Digite o novo email: ");
+                        String newEmail = NewMenu.getScanner().nextLine().trim();
+                        user.setEmail(newEmail);
+                        spotifum.updateUser(user,oldUsername);
+                        System.out.println("Email atualizado com sucesso!");
+                        break;
+                    case 3:
+                        System.out.println("Digite o novo endereço: ");
+                        String newAddress = NewMenu.getScanner().nextLine().trim();
+                        user.setAddress(newAddress);
+                        spotifum.updateUser(user, oldUsername);
+                        System.out.println("Endereço atualizado com sucesso!");
+                        break;
+                    case 4:
+                        System.out.print("Digite o novo username: ");
+                        String newUsername = NewMenu.getScanner().nextLine().trim();
+                        user.setUsername(newUsername);          // Atualize o username
+                        spotifum.updateUser(user, oldUsername); // Atualize o HashMap             // Salve as alterações no arquivo
+                        System.out.println("Username atualizado com sucesso!");
+                        break;
+                    case 5:
+                        System.out.println("Digite a nova palavra-passe: ");
+                        String newPassword = NewMenu.getScanner().nextLine().trim();
+                        user.setPassword(newPassword);
+                        spotifum.updateUser(user,oldUsername);
+                        System.out.println("Palavra-passe atualizada com sucesso!");
+                        break;
+                    case 6:
+                        System.out.println("Escolha um novo plano (1 - FREE, 2 - PREMIUM_BASE, 3 - PREMIUM_TOP): ");
+                        int planOption = Integer.parseInt(NewMenu.getScanner().nextLine());
+                        
+                        if(planOption == 1) {
+                            user.setPlan(new FreePlan());
+                            System.out.println("Plano atualizado para FREE.");
+                            spotifum.updateUser(user, oldUsername);
+                            break;
+                        }
+                        else if (planOption == 2) {
+                            user.setPlan(new PremiumBasePlan());
+                            System.out.println("Plano atualizado para PREMIUM_BASE.");
+                            spotifum.updateUser(user, oldUsername);
+                            break;
+                        } else if (planOption == 3) {
+                            user.setPlan(new PremiumTopPlan());
+                            System.out.println("Plano atualizado para PREMIUM_TOP.");
+                            spotifum.updateUser(user, oldUsername);
+                            break;
+                        } else {
+                            System.out.println("Opção inválida. Por favor, escolha 1 ou 2.");
+                            break;
+                        }
+                    default:
+                        System.out.println("Opção inválida. Por favor, escolha uma opção válida.");
+                }
+
+                spotifum.save(DATA_FILE);
+
+            } catch (NumberFormatException e) {
+                System.out.println("Erro: Entrada inválida. Por favor, insira um número válido.");
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }  
+        pauseForKeyPress();
+    }
+
 
 }
