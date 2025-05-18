@@ -978,12 +978,12 @@ public class App {
                         queueNumber++;
                         if (queueNumber >= album.getSongCount()) {
                             System.out.println("Fim do álbum.");
-                            queueNumber = album.getSongCount();
+                            queueNumber = album.getSongCount() - 1; // Garante que fique na última música
                         }
                     } 
                     else if (shuffle && queueNumber >= album.getSongCount() - 1) {
                         System.out.println("Fim do álbum.");
-                        queueNumber = album.getSongCount();
+                        queueNumber = album.getSongCount() - 1; // Garante que fique na última música
                     } else {
                         queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, album.getSongCount());
                     }
@@ -992,35 +992,40 @@ public class App {
                         queueNumber--;
                         if (queueNumber < 0) {
                             System.out.println("Início do álbum.");
-                            queueNumber = 0;
+                            queueNumber = 0; // Garante que fique na primeira música
                         }
                     } 
                     else if (shuffle && queueNumber <=1) {
                         System.out.println("Início do álbum.");
-                        queueNumber = 0;
+                        queueNumber = 0; // Garante que fique na primeira música
                     } else {
                         queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber);
                     }
                 } else if (control == 3) {
                     shuffle = !shuffle;
-                    queueNumber = (int) (Math.random() * album.getSongCount());
+                    queueNumber = ThreadLocalRandom.current().nextInt(0, album.getSongCount());
                 } else if (control == 4) {
                     shuffle = !shuffle;
                     queueNumber = ThreadLocalRandom.current().nextInt(queueNumber+1, album.getSongCount());
                     if (queueNumber >= album.getSongCount()) {
                         System.out.println("Fim do álbum.");
-                        break;
+                        queueNumber = album.getSongCount() - 1; // Garante que fique na última música
                     }
                 } else if (control == 5) {
                     shuffle = !shuffle;
                     if (queueNumber == 0) {
                         System.out.println("Início do álbum.");
-                        queueNumber = 0;
+                        queueNumber = 0; // Garante que fique na primeira música
                     } else {
-                        queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber-1);
+                        queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber); // Garante que o índice seja válido
                     }
                 } else if (control >= 10 && control <= album.getSongCount() * 10) {
                     queueNumber = (control / 10) - 1;
+                    if (queueNumber < 0) {
+                        queueNumber = 0; // Garante que fique na primeira música
+                    } else if (queueNumber >= album.getSongCount()) {
+                        queueNumber = album.getSongCount() - 1; // Garante que fique na última música
+                    }
                 }
             }
         } catch (NumberFormatException e) {
@@ -1090,7 +1095,7 @@ public class App {
 
         while (true) {
             System.out.println("Digite o ID da playlist para remover (ou 0 para finalizar): ");
-            String input = NewMenu.getScanner().nextLine().trim(); // Lê a entrada e remove espaços em branco
+            String input = NewMenu.getScanner().nextLine().trim(); // Lê a entrada e removes espaços em branco
 
             try {
                 Spotifum.validateInputNotEmpty(input);
@@ -1212,7 +1217,7 @@ public class App {
             String input = NewMenu.getScanner().nextLine().trim();
             Spotifum.validateInputNotEmpty(input);
             int playlistID = Integer.parseInt(input);
-            
+
             if (playlistID == 0) {
                 System.out.println("Operação finalizada.\n");
                 pauseForKeyPress();
@@ -1224,7 +1229,6 @@ public class App {
                 System.out.println("Playlist não encontrada.\n");
                 return;
             }
-            List<String> queue = userMadePlaylist.play(currentUser);
             LinkedHashMap<Integer, Song> songsPlaylist = userMadePlaylist.getSongs();
             List<Song> playlistQueue = new ArrayList<>(songsPlaylist.values());
             if (playlistQueue.isEmpty()) {
@@ -1233,68 +1237,84 @@ public class App {
             }
             int queueNumber = 0;
             boolean shuffle = false;
+            List<String> queue = userMadePlaylist.play(currentUser);
             while (true) {
                 cleanConsole();
                 System.out.printf("=== A Tocar Playlist %s ===\n", userMadePlaylist.getName());
                 System.out.println("Modo shuffle " + (shuffle ? "ativado" : "desativado") + ".");
-                
-                System.out.println(queue.get(queueNumber));
-                System.out.println("Música " + (queueNumber + 1) + " de " + userMadePlaylist.getSongCount()+"\n");
+
+                // Garante que o índice não ultrapasse os limites
+                if (queueNumber < 0) {
+                    queueNumber = 0;
+                } else if (queueNumber >= playlistQueue.size()) {
+                    System.out.println("Fim da playlist.");
+                    queueNumber = playlistQueue.size() - 1; // Fica na última música
+                }
 
                 Song currentSong = playlistQueue.get(queueNumber);
+                System.out.println(queue.get(queueNumber));
+                System.out.println("Música " + (queueNumber + 1) + " de " + playlistQueue.size() + "\n");
+
                 int control = musicInputController(currentSong, currentUser);
                 if (control == 0) {
                     break;
-                } else if (control == 1) {
+                } else if (control == 1) { // Próxima música
                     if (!shuffle) {
                         queueNumber++;
-                        if (queueNumber >= userMadePlaylist.getSongCount()) {
+                        if (queueNumber >= playlistQueue.size()) {
                             System.out.println("Fim da playlist.");
-                            queueNumber = userMadePlaylist.getSongCount();
+                            queueNumber = playlistQueue.size() - 1; // Fica na última música
                         }
                     } 
-                    else if (shuffle && queueNumber >= userMadePlaylist.getSongCount() - 1) {
+                    else if (shuffle && queueNumber >= playlistQueue.size() - 1) {
                         System.out.println("Fim da playlist.");
-                        queueNumber = userMadePlaylist.getSongCount();
+                        queueNumber = playlistQueue.size() - 1; // Fica na última música
                     } else {
-                        queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, userMadePlaylist.getSongCount());
+                        queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, playlistQueue.size());
                     }
-                } else if (control == 2) {
+                } else if (control == 2) { // Música anterior
                     if (!shuffle) {
                         queueNumber--;
                         if (queueNumber < 0) {
                             System.out.println("Início da playlist.");
-                            queueNumber = 0;
+                            queueNumber = 0; // Fica na primeira música
                         }
                     } 
                     else if (shuffle && queueNumber <=1) {
                         System.out.println("Início da playlist.");
-                        queueNumber = 0;
+                        queueNumber = 0; // Fica na primeira música
                     } else {
                         queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber);
                     }
-                } else if (control == 3) {
+                } else if (control == 3) { // Ativar/desativar shuffle
                     shuffle = !shuffle;
-                    queueNumber = (int) (Math.random() * userMadePlaylist.getSongCount());
-                } else if (control == 4) {
+                    queueNumber = ThreadLocalRandom.current().nextInt(0, playlistQueue.size());
+                } else if (control == 4) { // Próxima música em shuffle
                     shuffle = !shuffle;
-                    queueNumber = ThreadLocalRandom.current().nextInt(queueNumber+1, userMadePlaylist.getSongCount());
-                    if (queueNumber >= userMadePlaylist.getSongCount()) {
+                    queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, playlistQueue.size());
+                    if (queueNumber >= playlistQueue.size()) {
                         System.out.println("Fim da playlist.");
-                        break;
+                        queueNumber = playlistQueue.size() - 1; // Fica na última música
                     }
-                } else if (control == 5) {
+                } else if (control == 5) { // Música anterior em shuffle
                     shuffle = !shuffle;
                     if (queueNumber == 0) {
                         System.out.println("Início da playlist.");
-                        queueNumber = 0;
+                        queueNumber = 0; // Fica na primeira música
                     } else {
-                        queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber-1);
+                        queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber);
                     }
-                } else if (control >= 10 && control <= userMadePlaylist.getSongCount() * 10) {
+                } else if (control >= 10 && control <= playlistQueue.size() * 10) { // Seleção direta de música
                     queueNumber = (control / 10) - 1;
+                    if (queueNumber < 0) {
+                        queueNumber = 0; // Fica na primeira música
+                    } else if (queueNumber >= playlistQueue.size()) {
+                        queueNumber = playlistQueue.size() - 1; // Fica na última música
+                    }
                 }
             }
+        } catch (NumberFormatException e) {
+            System.out.println("Erro: Entrada inválida. Por favor, insira um número válido.");
         } catch (IllegalStateException e) {
             System.out.println(e.getMessage());
         }
@@ -1331,7 +1351,6 @@ public class App {
                 pauseForKeyPress();
                 return;
             }
-            List<String> queue = autoPlaylist.play(currentUser);
             LinkedHashMap<Integer, Song> songsPlaylist = autoPlaylist.getSongs();
             List<Song> playlistQueue = new ArrayList<>(songsPlaylist.values());
             if (playlistQueue.isEmpty()) {
@@ -1341,9 +1360,10 @@ public class App {
             }
             int queueNumber = 0;
             boolean shuffle = false;
+            List<String> queue = autoPlaylist.play(currentUser);
             while (true) {
                 cleanConsole();
-                System.out.printf("=== A Tocar Playlist %s ===\n", autoPlaylist.getName());
+                System.out.printf(queue.get(queueNumber));
                 System.out.println("Modo shuffle " + (shuffle ? "ativado" : "desativado") + ".");
 
                 // Garante que o índice não ultrapasse os limites
@@ -1354,27 +1374,58 @@ public class App {
                     queueNumber = playlistQueue.size() - 1; // Fica na última música
                 }
 
-                System.out.println(queue.get(queueNumber));
-                System.out.println("Música " + (queueNumber + 1) + " de " + autoPlaylist.getSongCount() + "\n");
-
                 Song currentSong = playlistQueue.get(queueNumber);
+                System.out.println(currentSong.getDescription());
+                System.out.println("Música " + (queueNumber + 1) + " de " + playlistQueue.size() + "\n");
+
                 int control = musicInputController(currentSong, currentUser);
                 if (control == 0) {
                     break;
                 } else if (control == 1) { // Próxima música
                     if (!shuffle) {
                         queueNumber++;
+                        if (queueNumber >= playlistQueue.size()) {
+                            System.out.println("Fim da playlist.");
+                            queueNumber = playlistQueue.size() - 1; // Fica na última música
+                        }
                     } else {
                         queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, playlistQueue.size());
                     }
                 } else if (control == 2) { // Música anterior
                     if (!shuffle) {
                         queueNumber--;
+                        if (queueNumber < 0) {
+                            System.out.println("Início da playlist.");
+                            queueNumber = 0; // Fica na primeira música
+                        }
                     } else {
                         queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber);
                     }
                 } else if (control == 3) { // Ativar/desativar shuffle
                     shuffle = !shuffle;
+                    queueNumber = ThreadLocalRandom.current().nextInt(0, playlistQueue.size());
+                } else if (control == 4) { // Próxima música em shuffle
+                    shuffle = !shuffle;
+                    queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, playlistQueue.size());
+                    if (queueNumber >= playlistQueue.size()) {
+                        System.out.println("Fim da playlist.");
+                        queueNumber = playlistQueue.size() - 1; // Fica na última música
+                    }
+                } else if (control == 5) { // Música anterior em shuffle
+                    shuffle = !shuffle;
+                    if (queueNumber == 0) {
+                        System.out.println("Início da playlist.");
+                        queueNumber = 0; // Fica na primeira música
+                    } else {
+                        queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber);
+                    }
+                } else if (control >= 10 && control <= playlistQueue.size() * 10) { // Seleção direta de música
+                    queueNumber = (control / 10) - 1;
+                    if (queueNumber < 0) {
+                        queueNumber = 0; // Fica na primeira música
+                    } else if (queueNumber >= playlistQueue.size()) {
+                        queueNumber = playlistQueue.size() - 1; // Fica na última música
+                    }
                 }
             }
         } catch (NumberFormatException e) {
