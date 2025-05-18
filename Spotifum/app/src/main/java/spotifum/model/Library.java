@@ -1,8 +1,8 @@
 package spotifum.model;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.Serializable;
 
 public class Library implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -13,51 +13,73 @@ public class Library implements Serializable {
     private List<AutomaticallyGeneratedPlaylist> autoPlaylists;
     
     public Library() {
+        this.id = 0;
+        this.username = "";
         this.albums = new ArrayList<>();
         this.userPlaylists = new ArrayList<>();
         this.autoPlaylists = new ArrayList<>();
     }
 
-    public Library(List<Album> albums, List<UserMadePlaylist> userPlaylists, List<AutomaticallyGeneratedPlaylist> autoPlaylists) {
+    public Library(int id, String username, List<Album> albums, List<UserMadePlaylist> userPlaylists, List<AutomaticallyGeneratedPlaylist> autoPlaylists) {
+        this.id = id;
+        this.username = username;
         this.albums = albums;
         this.userPlaylists = userPlaylists;
         this.autoPlaylists = autoPlaylists;
     }
 
     public Library(Library library) {
+        this.id = library.id;
+        this.username = library.username;
         this.albums = library.albums;
         this.userPlaylists = library.userPlaylists;
         this.autoPlaylists = library.autoPlaylists;
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
     public List<Album> getAlbums() {
-        return new ArrayList<>(albums);
+        return albums;
     }
 
     public void setAlbums(List<Album> albums) {
-        this.albums = new ArrayList<>(albums);
+        this.albums = albums;
     }
 
     public List<UserMadePlaylist> getUserPlaylists() {
-        return new ArrayList<>(userPlaylists);
+        return userPlaylists;
     }
 
     public void setUserPlaylists(List<UserMadePlaylist> userPlaylists) {
-        this.userPlaylists = new ArrayList<>(userPlaylists);
+        this.userPlaylists = userPlaylists;
     }
 
     public List<AutomaticallyGeneratedPlaylist> getAutoPlaylists() {
-        return new ArrayList<>(autoPlaylists);
+        return autoPlaylists;
     }
 
     public void setAutoPlaylists(List<AutomaticallyGeneratedPlaylist> autoPlaylists) {
-        this.autoPlaylists = new ArrayList<>(autoPlaylists);
+        this.autoPlaylists = autoPlaylists;
     }
 
     public Album getAlbumById(int id) {
         for (Album album : albums) {
             if (album.getId() == id) {
-                return album.clone();
+                return album;
             }
         }
         return null;
@@ -124,9 +146,11 @@ public class Library implements Serializable {
     @Override
     public String toString() {
         return "Library{" +
-                "albums= " + albums +
-                ", userPlaylists= " + userPlaylists +
-                ", autoPlaylists= " + autoPlaylists +
+                "id=" + id +
+                ", username='" + username + '\'' +
+                ", albums=" + albums +
+                ", userPlaylists=" + userPlaylists +
+                ", autoPlaylists=" + autoPlaylists +
                 '}';
     }
 
@@ -137,6 +161,8 @@ public class Library implements Serializable {
 
         Library library = (Library) o;
 
+        if (id != library.id) return false;
+        if (!username.equals(library.username)) return false;
         if (!albums.equals(library.albums)) return false;
         if (!userPlaylists.equals(library.userPlaylists)) return false;
         return autoPlaylists.equals(library.autoPlaylists);
@@ -144,18 +170,6 @@ public class Library implements Serializable {
 
     @Override
     public Library clone() {
-        List<Album> clonedAlbums = new ArrayList<>();
-        for (Album album : this.albums) {
-            clonedAlbums.add(album.clone());
-        }
-        List<UserMadePlaylist> clonedUserPlaylists = new ArrayList<>();
-        for (UserMadePlaylist playlist : this.userPlaylists) {
-            clonedUserPlaylists.add(playlist.clone());
-        }
-        List<AutomaticallyGeneratedPlaylist> clonedAutoPlaylists = new ArrayList<>();
-        for (AutomaticallyGeneratedPlaylist playlist : this.autoPlaylists) {
-            clonedAutoPlaylists.add(playlist.clone());
-        }
-        return new Library(clonedAlbums, clonedUserPlaylists, clonedAutoPlaylists);
+        return new Library(this.id, this.username, this.albums, this.userPlaylists, this.autoPlaylists);
     }
 }

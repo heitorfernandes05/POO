@@ -20,6 +20,7 @@ import java.util.Optional;
 import spotifum.main.App;
 import spotifum.model.Album;
 import spotifum.model.Artist;
+import spotifum.model.AutomaticallyGeneratedPlaylist;
 import spotifum.model.FreePlan;
 import spotifum.model.Playlist;
 import spotifum.model.PremiumBasePlan;
@@ -218,6 +219,16 @@ public class Spotifum implements Serializable {
             }
         }
         return userPlaylists;
+    }
+
+    public List<AutomaticallyGeneratedPlaylist> getAutoPlaylistsForUser(User user) {
+        List<AutomaticallyGeneratedPlaylist> autoPlaylists = new ArrayList<>();
+        for (Playlist playlist : playlists.values()) {
+            if (playlist instanceof AutomaticallyGeneratedPlaylist && playlist.getUser().getUsername().equals(user.getUsername())) {
+                autoPlaylists.add((AutomaticallyGeneratedPlaylist) playlist.clone());
+            }
+        }
+        return autoPlaylists;
     }
 
 
