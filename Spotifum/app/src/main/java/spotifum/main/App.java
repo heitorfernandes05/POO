@@ -328,45 +328,69 @@ public class App {
         System.out.println("Digite o ID da Playlist (ou 0 para finalizar): ");
         String input = NewMenu.getScanner().nextLine().trim();
 
-        playlistID = Integer.parseInt(input);
         try {
             Spotifum.validateInputNotEmpty(input);
+            playlistID = Integer.parseInt(input);
+
             if (playlistID == 0) {
                 System.out.println("Operação finalizada.\n");
                 pauseForKeyPress();
                 return;
             }
-            else if (spotifum.getPlaylists().containsKey(playlistID)) {
-                System.out.println("Playlist encontrada!");
-            } 
-        } catch (NumberFormatException e) {
-            System.out.println("Erro: Entrada inválida. Por favor, insira um número válido ou 0 para finalizar.");
-        }
 
-        int songID;
-        while (true) {
-            System.out.print("Digite o ID da Música (ou 0 para finalizar): \n");
-            input = NewMenu.getScanner().nextLine().trim();
+            if (!spotifum.getPlaylists().containsKey(playlistID)) {
+                System.out.println("Erro: Playlist não encontrada.\n");
+                pauseForKeyPress();
+                return;
+            }
 
-            try {
-                Spotifum.validateInputNotEmpty(input);
-                songID = Integer.parseInt(input);
-                if (songID == 0) {
-                    System.out.println("Operação finalizada.\n");
-                    pauseForKeyPress();
-                    return;
-                }
-                else if (spotifum.getSongs().containsKey(songID) && spotifum.isSongInPlaylist(songID, playlistID)) {
+            System.out.println("Playlist encontrada!");
+
+            int songID;
+            while (true) {
+                System.out.print("Digite o ID da Música (ou 0 para finalizar): \n");
+                input = NewMenu.getScanner().nextLine().trim();
+
+                try {
+                    Spotifum.validateInputNotEmpty(input);
+                    songID = Integer.parseInt(input);
+
+                    if (songID == 0) {
+                        System.out.println("Operação finalizada.\n");
+                        pauseForKeyPress();
+                        return;
+                    }
+
+                    // Verifica se a música existe no sistema
+                    Song song = spotifum.getSong(songID);
+                    if (song == null) {
+                        System.out.println("Erro: Música com o ID fornecido não encontrada no sistema.\n");
+                        continue;
+                    }
+
+                    // Verifica se a música já está na playlist
+                    Playlist playlist = spotifum.getPlaylist(playlistID);
+                    if (playlist.getSong(songID) != null) {
+                        System.out.println("Erro: A música já existe na playlist.\n");
+                        continue;
+                    }
+
+                    // Adiciona a música à playlist
                     spotifum.addSongToPlaylist(user, playlistID, songID);
                     System.out.println("Música adicionada à Playlist com sucesso!\n");
+                    pauseForKeyPress();
+                    return;
+
+                } catch (NumberFormatException e) {
+                    System.out.println("Erro: Entrada inválida. Por favor, insira um número válido.\n");
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
                 }
-                else{
-                    spotifum.getPlaylist(playlistID).getSong(songID).getDescription();
-                    System.out.println("A música já existe na playlist.");
-                }
-            } catch (NumberFormatException e) {
-                System.out.println("Erro: Entrada inválida. Por favor, insira um número válido ou 0 para finalizar.");
             }
+        } catch (NumberFormatException e) {
+            System.out.println("Erro: Entrada inválida. Por favor, insira um número válido.\n");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
     }
 

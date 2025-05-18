@@ -68,7 +68,7 @@ public class Spotifum implements Serializable {
     }
 
     public Song getSong(int id) {
-        return songs.get(id).clone();
+        return songs.get(id);
     }
 
     public Album getAlbum(int id) {
@@ -76,7 +76,7 @@ public class Spotifum implements Serializable {
     }
 
     public Playlist getPlaylist(int id) {
-        return playlists.get(id).clone();
+        return playlists.get(id);
     }
 
     public Artist getArtist(int id) {

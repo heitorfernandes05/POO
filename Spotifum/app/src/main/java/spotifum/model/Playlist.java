@@ -119,6 +119,7 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
     public int getSongCount() {
         return getSongs().size();
     }
+    
 
     public int getTotalDuration() {
         int totalDuration = 0;
