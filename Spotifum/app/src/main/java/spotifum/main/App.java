@@ -1,29 +1,27 @@
 package spotifum.main;
 
-import spotifum.model.Album;
-import spotifum.model.Artist;
-import spotifum.model.AutomaticallyGeneratedPlaylist;
-import spotifum.model.Song;
-import spotifum.model.Statistics;
-import spotifum.model.User;
-import spotifum.service.Spotifum;
-import spotifum.service.UploadData;
-import spotifum.model.PremiumBasePlan;
-import spotifum.model.PremiumTopPlan;
-import spotifum.model.Playlist;
-import spotifum.model.FreePlan;
-
-
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-import org.checkerframework.checker.units.qual.s;
+import spotifum.model.Album;
+import spotifum.model.Artist;
+import spotifum.model.AutomaticallyGeneratedPlaylist;
+import spotifum.model.Library;
+import spotifum.model.Playlist;
+import spotifum.model.PremiumBasePlan;
+import spotifum.model.PremiumTopPlan;
+import spotifum.model.Song;
+import spotifum.model.Statistics;
+import spotifum.model.User;
+import spotifum.model.UserMadePlaylist;
+import spotifum.service.Spotifum;
+
 
 public class App {
     private static final String DATA_FILE = "spotifum_data.ser";
@@ -97,7 +95,6 @@ public class App {
         } catch (IllegalArgumentException e){
             System.out.println(e.getMessage());
             pauseForKeyPress();
-            return;
         }
 
     }
@@ -190,7 +187,8 @@ public class App {
             "🔙 Log out"
         };
 
-        NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Menu Utilizador PREMIUM===");
+        String titleMenu = String.format("=== Menu Utilizador %s ===", currentUser.getPlan().planToString());
+        NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, titleMenu);
 
         User admin = spotifum.getUser("admin");
 
@@ -252,6 +250,7 @@ public class App {
     public static void gerirPlaylistsBase(User user) {
         cleanConsole();
         String[] opcoesUtilizador = {
+            "🎵 Tocar Playlist",
             "📝 Criar Playlist",
             "➕ Adicionar Música à Playlist",
             "➕ Adicionar Playlist pública à biblioteca",
@@ -262,12 +261,14 @@ public class App {
 
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Gestão das Playlists PREMIUM_BASE ===");
 
-        utilizadorMenu.setHandler(1, () -> criarPlaylist(user));
-        utilizadorMenu.setHandler(2, () -> addSongToPlaylist(user));
-        utilizadorMenu.setHandler(3, () -> addPlaylistToLibrary(user));
-        utilizadorMenu.setHandler(4, () -> displayPlaylistsBiblioteca(user));
-        utilizadorMenu.setHandler(5, () -> deletePlaylist(user));
-        utilizadorMenu.setHandler(6, () -> biblioteca(user));
+        utilizadorMenu.setHandler(1, () -> playUserMadePlaylist(user));
+        utilizadorMenu.setHandler(2, () -> createPlaylist(user));
+        utilizadorMenu.setHandler(3, () -> addSongToPlaylist(user));
+        utilizadorMenu.setHandler(4, () -> addPlaylistToLibrary(user));
+        utilizadorMenu.setHandler(5, () -> displayUserMadePlaylistsBiblioteca(user));
+        utilizadorMenu.setHandler(6, () -> deletePlaylist(user));
+        utilizadorMenu.setHandler(7, () -> biblioteca(user));
+
 
         utilizadorMenu.run();
     }
@@ -289,7 +290,7 @@ public class App {
         utilizadorMenu.setHandler(1, () -> UserMadeMenu(user));
         utilizadorMenu.setHandler(2, () -> autoPlaylistsMenu(user));
         utilizadorMenu.setHandler(3, () -> addPlaylistToLibrary(user));
-        utilizadorMenu.setHandler(4, () -> displayPlaylistsBiblioteca(user));
+        utilizadorMenu.setHandler(4, () -> displayUserMadePlaylistsBiblioteca(user));
         utilizadorMenu.setHandler(5, () -> deletePlaylist(user));
         utilizadorMenu.setHandler(6, () -> biblioteca(user));
 
@@ -309,10 +310,10 @@ public class App {
 
         NewMenu utilizadorMenu = new NewMenu(opcoesUtilizador, "=== Gestão das Playlists criadas por ti ===");
 
-        utilizadorMenu.setHandler(1, () -> criarPlaylist(user));
+        utilizadorMenu.setHandler(1, () -> createPlaylist(user));
         utilizadorMenu.setHandler(2, () -> addSongToPlaylist(user));
         utilizadorMenu.setHandler(3, () -> removerMusicaPlaylist(user));
-        utilizadorMenu.setHandler(4, () -> displayPlaylistsBiblioteca(user));
+        utilizadorMenu.setHandler(4, () -> displayUserMadePlaylistsBiblioteca(user));
         utilizadorMenu.setHandler(5, () -> gerirPlaylistsTop(user));
 
         utilizadorMenu.run();
@@ -671,7 +672,7 @@ public class App {
         NewMenu adminMenu = new NewMenu(opcoesAdmin, "=== Menu Admin ===");
 
         adminMenu.setHandler(1, App::listarMusicas);
-        adminMenu.setHandler(2, () -> displayPlaylistsBiblioteca(spotifum.getUser("admin")));
+        adminMenu.setHandler(2, () -> displayUserMadePlaylistsBiblioteca(spotifum.getUser("admin")));
         adminMenu.setHandler(3, App::listarUtilizadores);
         adminMenu.setHandler(4, App::removerUtilizadores);
         adminMenu.setHandler(5, App::menuAlbum);
@@ -1096,7 +1097,7 @@ public class App {
     // User admin = spotifum.getUser("admin");
 
     // playlistMenu.setHandler(1, () -> deletePlaylist (admin));
-    // playlistMenu.setHandler(2, () -> displayPlaylistsBiblioteca(admin));
+    // playlistMenu.setHandler(2, () -> displayUserMadePlaylistsBiblioteca(admin));
     // playlistMenu.setHandler(3, App::menuAdmin);
 
     // playlistMenu.run();
@@ -1160,7 +1161,7 @@ public class App {
 
 
     // LISTAR AS PLAYLISTS DAS BIBLIOTECAS
-    public static void displayPlaylistsBiblioteca(User user) {
+    public static void displayUserMadePlaylistsBiblioteca(User user) {
         cleanConsole();
         System.out.println("=== Lista de Playlists ===\n");
 
@@ -1219,9 +1220,110 @@ public class App {
         pauseForKeyPress();
     }
 
+
+    public static void playUserMadePlaylist(User currentUser) {
+        cleanConsole();
+        try {
+            System.out.println("Playlists disponíveis na biblioteca:");
+            Library library = currentUser.getLibrary();
+            List<UserMadePlaylist> userMadePlaylistsLibrary = library.getUserPlaylists();
+            if (userMadePlaylistsLibrary.isEmpty()) {
+                System.out.println("Nenhuma playlist criada por si encontrada na biblioteca.\n");
+                pauseForKeyPress();
+                return;
+            }
+            userMadePlaylistsLibrary.forEach(playlist -> {
+                System.out.println(playlist.getDescription());
+                System.out.println("--------------------------\n");
+            });
+            System.out.println("Digite o ID da playlist para tocar (ou 0 para finalizar): \n");
+            String input = NewMenu.getScanner().nextLine().trim();
+            Spotifum.validateInputNotEmpty(input);
+            int playlistID = Integer.parseInt(input);
+            
+            if (playlistID == 0) {
+                System.out.println("Operação finalizada.\n");
+                pauseForKeyPress();
+                return;
+            }
+
+            UserMadePlaylist userMadePlaylist = (currentUser.getLibrary()).getUserPlaylistById(playlistID);
+            if (userMadePlaylist == null) {
+                System.out.println("Playlist não encontrado.\n");
+                return;
+            }
+            List<String> queue = userMadePlaylist.play(currentUser);
+            LinkedHashMap<Integer, Song> songsPlaylist = userMadePlaylist.getSongs();
+            List<Song> playlistQueue = new ArrayList<>(songsPlaylist.values());
+            int queueNumber = 0;
+            boolean shuffle = false;
+            while (true) {
+                cleanConsole();
+                System.out.printf("=== A Tocar Playlist %s ===\n", userMadePlaylist.getName());
+                System.out.println("Modo shuffle " + (shuffle ? "ativado" : "desativado") + ".");
+                
+                System.out.println(queue.get(queueNumber));
+                Song currentSong = playlistQueue.get(queueNumber);
+                int control = musicInputController(currentSong, currentUser);
+                if (control == 0) {
+                    break;
+                } else if (control == 1) {
+                    if (!shuffle) {
+                        queueNumber++;
+                        if (queueNumber >= userMadePlaylist.getSongCount()) {
+                            System.out.println("Fim da playlist.");
+                            queueNumber = userMadePlaylist.getSongCount();
+                        }
+                    } 
+                    else if (shuffle && queueNumber >= userMadePlaylist.getSongCount() - 1) {
+                        System.out.println("Fim da playlist.");
+                        queueNumber = userMadePlaylist.getSongCount();
+                    } else {
+                        queueNumber = ThreadLocalRandom.current().nextInt(queueNumber + 1, userMadePlaylist.getSongCount());
+                    }
+                } else if (control == 2) {
+                    if (!shuffle) {
+                        queueNumber--;
+                        if (queueNumber < 0) {
+                            System.out.println("Início da playlist.");
+                            queueNumber = 0;
+                        }
+                    } 
+                    else if (shuffle && queueNumber <=1) {
+                        System.out.println("Início da playlist.");
+                        queueNumber = 0;
+                    } else {
+                        queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber);
+                    }
+                } else if (control == 3) {
+                    shuffle = !shuffle;
+                    queueNumber = (int) (Math.random() * userMadePlaylist.getSongCount());
+                } else if (control == 4) {
+                    shuffle = !shuffle;
+                    queueNumber = ThreadLocalRandom.current().nextInt(queueNumber+1, userMadePlaylist.getSongCount());
+                    if (queueNumber >= userMadePlaylist.getSongCount()) {
+                        System.out.println("Fim da playlist.");
+                        break;
+                    }
+                } else if (control == 5) {
+                    shuffle = !shuffle;
+                    if (queueNumber == 0) {
+                        System.out.println("Início da playlist.");
+                        queueNumber = 0;
+                    } else {
+                        queueNumber = ThreadLocalRandom.current().nextInt(0, queueNumber-1);
+                    }
+                } else if (control >= 10 && control <= userMadePlaylist.getSongCount() * 10) {
+                    queueNumber = (control / 10) - 1;
+                }
+            }
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+    }
     
     // CRIAR E ADICIONAR PLAYLIST
-    public static void criarPlaylist(User user) {
+    public static void createPlaylist(User user) {
         cleanConsole();
         System.out.println("=== Criar Playlist ===");
     

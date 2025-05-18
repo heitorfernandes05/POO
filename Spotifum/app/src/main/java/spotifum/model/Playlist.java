@@ -1,7 +1,9 @@
 package spotifum.model;
 
 import java.io.Serial;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.io.Serializable;
 
 public abstract class Playlist implements Playable, MusicCollection, Serializable {
@@ -71,8 +73,13 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
         return privacy;
     }
 
+
     public void setPrivacy(PlaylistPrivacy privacy) {
         this.privacy = privacy;
+    }
+
+    public String privacyToString() {
+        return privacy == PlaylistPrivacy.PUBLIC ? "Pública" : "Privada";
     }
 
     public LinkedHashMap<Integer, Song> getSongs() {
@@ -82,6 +89,44 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
     public void setSongs(LinkedHashMap<Integer, Song> songs) {
         this.songs = songs;
     }
+
+    public abstract List<String> play(User user);
+
+    public void addSong(Song song) {
+        if (song != null) {
+            getSongs().put(song.getId(), song);
+        }
+    }
+
+    public void removeSong(int id) {
+        getSongs().remove(id);
+    }
+
+    public Song getSong(int id) {
+        return getSongs().get(id);
+    }
+
+    public int getSongCount() {
+        return getSongs().size();
+    }
+
+    public int getTotalDuration() {
+        int totalDuration = 0;
+        for (Song song : getSongs().values()) {
+            totalDuration += song.getDurationSeconds();
+        }
+        return totalDuration;
+    }
+
+    public List<String> displayAllSongs() {
+        List<String> songsDescriptions = new ArrayList<>();
+        for (Song song : getSongs().values()) {
+            songsDescriptions.add(song.getDescription());
+        }
+        return songsDescriptions;
+    }
+
+    public abstract String getDescription();
 
     @Override
     public String toString() {

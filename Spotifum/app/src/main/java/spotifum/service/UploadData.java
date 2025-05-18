@@ -50,7 +50,8 @@ public class UploadData {
                 int year = albumObject.get("year").getAsInt();
 
                 Artist artist = spotifum.getArtist(artistId);
-                Album album = new Album(id, title, artist, publisher, year);
+                Album album = new Album(id, title, publisher, year);
+                album.setArtist(artist);
                 spotifum.addAlbum(album);
             }
 

@@ -43,30 +43,26 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         this.playlistType = playlistType;
     }
 
-    public void addSong(Song song) {
-        if (song != null) {
-            getSongs().put(song.getId(), song);
+    public String playlistTypeToString() {
+        switch (playlistType) {
+            case FAVOURITE_SONGS:
+                return "Favourite Songs";
+            case PREFERENCES_SONGS:
+                return "Preferences Songs";
+            case MAX_TIME_PREFERENCES_SONGS:
+                return "Max Time Preferences Songs";
+            case MAX_TIME_GENRE_SONGS:
+                return "Max Time Genre Songs";
+            case EXPLICIT_PREFERENCES_SONGS:
+                return "Explicit Preferences Songs";
+            default:
+                return "Unknown Playlist Type";
         }
     }
 
-    public void removeSong(int id) {
-        getSongs().remove(id);
-    }
-
-    public Song getSong(int id) {
-        return getSongs().get(id);
-    }
-
-    public int getSongCount() {
-        return getSongs().size();
-    }
-
-    public int getTotalDuration() {
-        int totalDuration = 0;
-        for (Song song : getSongs().values()) {
-            totalDuration += song.getDurationSeconds();
-        }
-        return totalDuration;
+    public String getDescription() {
+        return String.format("Id: %d\nTítulo: %s\nUsername: %s\nTipo: %s\nPrivacidade: %s\n", 
+            getId(), getName(), getUser().getUsername(), playlistTypeToString(), privacyToString());
     }
 
     public List<String> play(User user) {
@@ -86,15 +82,7 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         return playlistString;
     }
 
-    public void displayAllSongs() {
-        System.out.println("Playlist: " + getName());
-        System.out.println("Created by: " + getUser().getName());
-        System.out.println("Privacy: " + getPrivacy());
-        System.out.println("Songs:");
-        for (Song song : getSongs().values()) {
-            System.out.println(song.getDescription());
-        }
-    }
+    
 
 
     public AutomaticallyGeneratedPlaylist generatePlaylistFavouriteSongs(int id, User user, int averageMusicStreams) {

@@ -59,23 +59,23 @@ public class Spotifum implements Serializable {
 
     // Getters para um usuário, música, álbum, playlist ou artista
     public User getUser(String username) {
-        return users.get(username);
+        return users.get(username).clone();
     }
 
     public Song getSong(int id) {
-        return songs.get(id);
+        return songs.get(id).clone();
     }
 
     public Album getAlbum(int id) {
-        return albums.get(id);
+        return albums.get(id).clone();
     }
 
     public Playlist getPlaylist(int id) {
-        return playlists.get(id);
+        return playlists.get(id).clone();
     }
 
     public Artist getArtist(int id) {
-        return artists.get(id);
+        return artists.get(id).clone();
     }
 
     // Funções para remover um usuário, música, álbum, playlist ou artista
@@ -126,23 +126,43 @@ public class Spotifum implements Serializable {
 
     // Getters para acessar os HashMaps
     public HashMap<String, User> getUsers() {
-        return users;
+        HashMap<String, User> clonedUsers = new HashMap<>();
+        for (User user : users.values()) {
+            clonedUsers.put(user.getUsername(), user.clone());
+        }
+        return clonedUsers;
     }
 
     public HashMap<Integer, Song> getSongs() {
-        return songs;
+        HashMap<Integer, Song> clonedSongs = new HashMap<>();
+        for (Song song : songs.values()) {
+            clonedSongs.put(song.getId(), song.clone());
+        }
+        return clonedSongs;
     }
 
     public HashMap<Integer, Album> getAlbums() {
-        return albums;
+        HashMap<Integer, Album> clonedAlbums = new HashMap<>();
+        for (Album album : albums.values()) {
+            clonedAlbums.put(album.getId(), album.clone());
+        }
+        return clonedAlbums;
     }
 
     public HashMap<Integer, Playlist> getPlaylists() {
-        return playlists;
+        HashMap<Integer, Playlist> clonedPlaylists = new HashMap<>();
+        for (Playlist playlist : playlists.values()) {
+            clonedPlaylists.put(playlist.getId(), playlist.clone());
+        }
+        return clonedPlaylists;
     }
 
     public HashMap<Integer, Artist> getArtists() {
-        return artists;
+        HashMap<Integer, Artist> clonedArtists = new HashMap<>();
+        for (Artist artist : artists.values()) {
+            clonedArtists.put(artist.getId(), artist.clone());
+        }
+        return clonedArtists;
     }
 
 
@@ -282,11 +302,12 @@ public class Spotifum implements Serializable {
             // Verifica o tipo de subscrição do utilizador e redireciona para o menu correspondente
             SubscriptionPlan plan = user.getPlan();
             if (plan instanceof FreePlan) {
-                App.menuUtilizadorFree(user);
+                App.menuUtilizadorFree(user.clone());
             } else if (plan instanceof PremiumBasePlan) {
-                App.menuUtilizadorPremium(user);
+                App.menuUtilizadorPremium(user.clone());
             } else if (plan instanceof PremiumTopPlan) {
-                App.menuUtilizadorPremium(user);
+                App.menuUtilizadorPremium(user.clone()
+                );
             } else {
                 throw new IllegalArgumentException("Erro: Tipo de subscrição desconhecido.");
             }

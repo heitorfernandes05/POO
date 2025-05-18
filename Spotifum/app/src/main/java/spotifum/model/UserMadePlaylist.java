@@ -18,52 +18,19 @@ public class UserMadePlaylist extends Playlist implements Serializable {
     public UserMadePlaylist(int id, String name, User user, PlaylistPrivacy privacy, LinkedHashMap<Integer, Song> songs) {
         super(id, name, user, privacy, songs);
     }
-
-
-    public void addSong(Song song){
-        if (song != null) {
-            getSongs().put(song.getId(), song);
-        }
-    }
-
-    public void removeSong(int id){
-        getSongs().remove(id);
-    }
-
-    public Song getSong(int id){
-        return getSongs().get(id);
-    }
-
-    public int getSongCount(){
-        return getSongs().size();
-    }
-
-    public int getTotalDuration(){
-        int totalDuration = 0;
-        for (Song song : getSongs().values()) {
-            totalDuration += song.getDurationSeconds();
-        }
-        return totalDuration;
+    
+    public String getDescription() {
+        return String.format("Id: %d\nTítulo: %s\nUsername: %s\nPrivacidade: %s\n", 
+            getId(), getName(), getUser().getUsername(), privacyToString());
     }
     
-    public void displayAllSongs(){
-        System.out.println("Playlist: " + getName());
-        System.out.println("Created by: " + getUser().getName());
-        System.out.println("Privacy: " + getPrivacy());
-        System.out.println("Songs:");
-        for (Song song : getSongs().values()) {
-            System.out.println(song.getDescription());
-        }
-    }
-    
-    public List<String> play(User user){
-        if (getSongs().isEmpty()) {
-            System.out.println("Playlist is empty.");
-            return null;
-        }
-        
+    public List<String> play(User user) {
         List<String> playlistString = new ArrayList<>();
-        playlistString.add("Playing playlist: " + getName());
+        if (getSongs().isEmpty()) {
+            playlistString.add("Nenhuma música disponível nesta playlist.");
+            return playlistString;    
+        }
+
         for (Song song : getSongs().values()) {
             List<String> songString = song.play(user);
             if (songString != null) {
