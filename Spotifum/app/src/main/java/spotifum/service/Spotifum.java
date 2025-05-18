@@ -290,11 +290,11 @@ public class Spotifum implements Serializable {
             // Verifica o tipo de subscrição do utilizador e redireciona para o menu correspondente
             SubscriptionPlan plan = user.getPlan();
             if (plan instanceof FreePlan) {
-                App.menuUtilizadorFree(user);
+                App.menuFreeUser(user);
             } else if (plan instanceof PremiumBasePlan) {
-                App.menuUtilizadorPremium(user);
+                App.menuPremiumUser(user);
             } else if (plan instanceof PremiumTopPlan) {
-                App.menuUtilizadorPremium(user);
+                App.menuPremiumUser(user);
             } else {
                 throw new IllegalArgumentException("Erro: Tipo de subscrição desconhecido.\n");
             }
