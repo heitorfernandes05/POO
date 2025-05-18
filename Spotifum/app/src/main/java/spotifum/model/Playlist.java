@@ -83,6 +83,16 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
         this.songs = songs;
     }
 
+    public StringBuilder getPlaylistDetails(){
+        StringBuilder sb = new StringBuilder();
+        sb.append("- Nome: ").append(getName()).append(" (ID: ").append(getId()).append(")\n");
+        sb.append("  Criador: ").append(getUser().getUsername()).append("\n");
+        sb.append("  Privacidade: ").append(getPrivacy()).append("\n");
+        sb.append("  Número de músicas: ").append(getSongCount()).append("\n");
+        sb.append("  Duração total: ").append(getTotalDuration()).append(" segundos\n");
+        return sb;
+    }
+
     @Override
     public String toString() {
         return "Playlist{" +

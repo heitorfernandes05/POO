@@ -141,7 +141,6 @@ public class User implements Serializable {
 
     public StringBuilder getProfileDetails() {
         StringBuilder sb = new StringBuilder();
-        sb.append("=== Gerir Perfil ===\n");
         sb.append("1 - Nome: ").append(name).append("\n");
         sb.append("2 - Email: ").append(email).append("\n");
         sb.append("3 - Endereço: ").append(address).append("\n");
@@ -149,7 +148,6 @@ public class User implements Serializable {
         sb.append("5 - Palavra-passe: ").append(password).append("\n");
         sb.append("6 - Plano: ").append(plan.planToString()).append("\n\n");
         sb.append("Pontos: ").append(points).append("\n\n");
-        sb.append("Escolha uma das opções acima para alterar (1-6), ou 0 para finalizar.");
         return sb;
     }
 
