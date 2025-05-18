@@ -130,17 +130,12 @@ public class Album implements Playable, MusicCollection, Serializable {
             id, title, artist.getName(), publisher, year);
     }
 
-    public void displayAllSongs() {
-        System.out.println("ID: " + id);
-        System.out.println("Album: " + title);
-        System.out.println("Artist: " + artist.getName());
-        System.out.println("Publisher: " + publisher);
-        System.out.println("Year: " + year);
-        System.out.println("Songs:");
+    public List<String> displayAllSongs() {
+        List<String> songDescriptions = new ArrayList<>();
         for (Song song : songs.values()) {
-            System.out.println(song.getDescription());
+            songDescriptions.add(song.getDescription());
         }
-    }
+        return songDescriptions;    }
 
     @Override
     public String toString() {

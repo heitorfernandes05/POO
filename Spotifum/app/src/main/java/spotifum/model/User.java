@@ -109,11 +109,11 @@ public class User implements Serializable {
     }
 
     public Library getLibrary() {
-        return library;
+        return new Library(library);
     }
 
     public void setLibrary(Library library) {
-        this.library = library;
+        this.library = library.clone();
     }
 
     public void addStream(Stream stream) {
