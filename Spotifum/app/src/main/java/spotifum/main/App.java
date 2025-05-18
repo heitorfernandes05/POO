@@ -1363,8 +1363,9 @@ public class App {
             List<String> queue = autoPlaylist.play(currentUser);
             while (true) {
                 cleanConsole();
-                System.out.printf(queue.get(queueNumber));
+                System.out.printf("=== A Tocar Playlist %s ===\n", autoPlaylist.getName());
                 System.out.println("Modo shuffle " + (shuffle ? "ativado" : "desativado") + ".");
+                System.out.printf(queue.get(queueNumber));
 
                 // Garante que o índice não ultrapasse os limites
                 if (queueNumber < 0) {
@@ -1375,7 +1376,6 @@ public class App {
                 }
 
                 Song currentSong = playlistQueue.get(queueNumber);
-                System.out.println(currentSong.getDescription());
                 System.out.println("Música " + (queueNumber + 1) + " de " + playlistQueue.size() + "\n");
 
                 int control = musicInputController(currentSong, currentUser);
