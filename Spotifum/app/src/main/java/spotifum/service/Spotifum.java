@@ -6,11 +6,16 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.stream.Collectors;
+import java.util.Optional;
 
 import spotifum.main.App;
 import spotifum.model.Album;
@@ -676,6 +681,80 @@ public class Spotifum implements Serializable {
                 albums.equals(spotifum.albums) &&
                 playlists.equals(spotifum.playlists) &&
                 artists.equals(spotifum.artists);
+    }
+
+    //QUERIES
+
+
+    // 1. Qual é a música mais reproduzida
+    public Song query1() {
+        return (songs.values().stream()
+                .max(Comparator.comparingInt(Song::getPlayCount))
+                .orElse(null)).clone();
+    }
+
+    // 2. Qual é o intérprete mais escutado
+    public Artist query2() {
+        int maxStreamCount = 0;
+        Artist mostListenedArtist = new Artist();
+        for (Artist artist : artists.values()) {
+            if (artist.getStreamCount() > maxStreamCount) {
+                maxStreamCount = artist.getStreamCount();
+                mostListenedArtist = artist;
+            }
+        }
+        return mostListenedArtist.clone();
+    }
+
+    // 3. Qual é o utilizador que mais músicas ouviu num determinado período ou desde sempre
+    public User query3(LocalDateTime startDate, LocalDateTime endDate) {
+        return (users.values().stream()
+                .max(Comparator.comparingInt(user -> user.getPlayCountInPeriod(startDate, endDate)))
+                .orElse(null)).clone();
+    }
+
+    // 4. Qual é o utilizador com mais pontos
+    public User query4() {
+        return (users.values().stream()
+                .max(Comparator.comparingInt(User::getPoints))
+                .orElse(null)).clone();
+    }
+
+    // 5. Qual o tipo de música mais reproduzida
+    public String query5() {
+        return songs.values().stream()
+                .collect(Collectors.groupingBy(song -> song.getGenre().toString(), Collectors.summingInt(Song::getPlayCount)))
+                .entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse(null);
+    }
+
+    // 6. Quantas playlists públicas existem
+    public long query6() {
+        return playlists.values().stream()
+                .filter(playlist -> playlist.getPrivacy() == Playlist.PlaylistPrivacy.PUBLIC)
+                .count();
+    }
+
+    // 7. Qual o utilizador com mais playlists
+    public User query7() {
+        Optional<User> userOpt = users.values().stream()
+            .max(Comparator.comparingInt(user ->
+            (int) playlists.values().stream()
+            .filter(playlist -> playlist.getUser().equals(user))
+            .count()
+            ));
+
+        // Verifica se existe pelo menos uma playlist
+        boolean hasAnyPlaylist = playlists.values().stream().findAny().isPresent();
+
+        if (!hasAnyPlaylist || userOpt.isEmpty()) {
+            System.out.println("Sem playlists");
+            return null;
+        }
+
+        return userOpt.get().clone();
     }
 
 

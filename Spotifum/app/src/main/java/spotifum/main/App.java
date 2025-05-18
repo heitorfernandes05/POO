@@ -4,7 +4,6 @@ import spotifum.model.Album;
 import spotifum.model.Artist;
 import spotifum.model.AutomaticallyGeneratedPlaylist;
 import spotifum.model.Song;
-import spotifum.model.Statistics;
 import spotifum.model.User;
 import spotifum.service.Spotifum;
 import spotifum.service.UploadData;
@@ -23,7 +22,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-import org.checkerframework.checker.units.qual.s;
 
 public class App {
     private static final String DATA_FILE = "spotifum_data.ser";
@@ -1313,14 +1311,14 @@ public class App {
         NewMenu estatisticasMenu = new NewMenu(opcoesEstatisticas, "=== Estatísticas ===");
 
         estatisticasMenu.setHandler(1, () -> {
-            Song song = Statistics.query1(new ArrayList<>(spotifum.getSongs().values()));
+            Song song = spotifum.query1();
             System.out.println(
                     "Música mais reproduzida: " + (song != null ? song.getTitle() : "Nenhuma música encontrada."));
             pauseForKeyPress();
         });
 
         estatisticasMenu.setHandler(2, () -> {
-            Artist artist = Statistics.query2(new ArrayList<>(spotifum.getSongs().values()));
+            Artist artist = spotifum.query2();
             System.out.println("Intérprete mais escutado: "
                     + (artist != null ? artist.getName() : "Nenhum intérprete encontrado."));
             pauseForKeyPress();
@@ -1347,33 +1345,33 @@ public class App {
                 return;
             }
 
-            User user = Statistics.query3(new ArrayList<>(spotifum.getUsers().values()), startDate, endDate);
+            User user = spotifum.query3(startDate, endDate);
             System.out.println("Utilizador que mais músicas ouviu: " + (user != null ? user.getUsername() : "Nenhum utilizador encontrado."));
             pauseForKeyPress();
         });
 
         estatisticasMenu.setHandler(4, () -> {
-            User user = Statistics.query4(new ArrayList<>(spotifum.getUsers().values()));
+            User user = spotifum.query4();
             System.out.println("Utilizador com mais pontos: "
                     + (user != null ? user.getUsername() : "Nenhum utilizador encontrado."));
             pauseForKeyPress();
         });
 
         estatisticasMenu.setHandler(5, () -> {
-            String genre = Statistics.query5(new ArrayList<>(spotifum.getSongs().values()));
+            String genre = spotifum.query5();
             System.out
                     .println("Tipo de música mais reproduzida: " + (genre != null ? genre : "Nenhum tipo encontrado."));
             pauseForKeyPress();
         });
 
         estatisticasMenu.setHandler(6, () -> {
-            long count = Statistics.query6(new ArrayList<>(spotifum.getPlaylists().values()));
+            long count = spotifum.query6();
             System.out.println("Quantidade de playlists públicas: " + count);
             pauseForKeyPress();
         });
 
         estatisticasMenu.setHandler(7, () -> {
-            User user = Statistics.query7(spotifum);
+            User user = spotifum.query7();
             System.out.println("Utilizador com mais playlists: "
                     + (user != null ? user.getUsername() : "Nenhum utilizador encontrado."));
             pauseForKeyPress();
