@@ -145,6 +145,14 @@ public class Spotifum implements Serializable {
         return clonedSongs;
     }
 
+    public boolean isSongInPlaylist(int songID, int playlistID) {
+        Playlist playlist = getPlaylist(playlistID);
+        if (playlist != null) {
+            return playlist.getSongs().containsKey(songID);
+        }
+        return false;
+    }
+
     public HashMap<Integer, Album> getAlbums() {
         HashMap<Integer, Album> clonedAlbums = new HashMap<>();
         for (Album album : albums.values()) {
@@ -188,20 +196,28 @@ public class Spotifum implements Serializable {
 
     // Função para buscar playlists dos users
 
-    public HashMap<Integer, Playlist> getPlaylistsForUser(User user) {
+    public List<Playlist> getPlaylistsForUser(User user) {
         if (user.getUsername().equals("admin")) {
             // Retorna todas as playlists do sistema
-            return playlists;
+            return playlists.values()
+                .stream()
+                .map(Playlist::clone)
+                .collect(Collectors.toList());
         } else {
-            // Retorna as playlists da biblioteca do usuário
-            HashMap<Integer, Playlist> userPlaylists = new HashMap<>();
-            for (Playlist playlist :playlists.values()) {
-                if (playlist.getUser().getUsername().equals(user.getUsername())) {
-                    userPlaylists.put(playlist.getId(), playlist.clone());
-                }
-            }
-            return userPlaylists;
+            return user.getLibrary().getUserPlaylists().stream()
+                .map(Playlist::clone)
+                .collect(Collectors.toList());
         }
+    }
+
+    public List<UserMadePlaylist> getUserMadePlaylistsForUser(User user) {
+        List<UserMadePlaylist> userPlaylists = new ArrayList<>();
+        for (Playlist playlist : playlists.values()) {
+            if (playlist instanceof UserMadePlaylist && playlist.getUser().getUsername().equals(user.getUsername())) {
+            userPlaylists.add((UserMadePlaylist) playlist.clone());
+            }
+        }
+        return userPlaylists;
     }
 
 
