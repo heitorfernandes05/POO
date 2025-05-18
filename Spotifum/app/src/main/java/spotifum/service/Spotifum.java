@@ -43,37 +43,37 @@ public class Spotifum implements Serializable {
     
     // Funções para adicionar um usuário, música, álbum, playlist ou artista
     public void addUser(User user) {
-        users.put(user.getUsername(), user.clone());
+        users.put(user.getUsername(), user);
     }
 
     public void addSong(Song song) {
-        songs.put(song.getId(), song.clone());
+        songs.put(song.getId(), song);
     }
 
     public void addAlbum(Album album) {
-        albums.put(album.getId(), album.clone());
+        albums.put(album.getId(), album);
     }
 
     public void addPlaylist(Playlist playlist) {
-        playlists.put(playlist.getId(), playlist.clone());
+        playlists.put(playlist.getId(), playlist);
     }
 
     public void addArtist(Artist artist) {
-        artists.put(artist.getId(), artist.clone());
+        artists.put(artist.getId(), artist);
     }
 
 
     // Getters para um usuário, música, álbum, playlist ou artista
     public User getUser(String username) {
-        return users.get(username).clone();
+        return users.get(username);
     }
 
     public Song getSong(int id) {
         return songs.get(id);
-    }
+    } 
 
     public Album getAlbum(int id) {
-        return albums.get(id).clone();
+        return albums.get(id);
     }
 
     public Playlist getPlaylist(int id) {
@@ -81,7 +81,7 @@ public class Spotifum implements Serializable {
     }
 
     public Artist getArtist(int id) {
-        return artists.get(id).clone();
+        return artists.get(id);
     }
 
     // Funções para remover um usuário, música, álbum, playlist ou artista
@@ -199,15 +199,11 @@ public class Spotifum implements Serializable {
 
     public List<Playlist> getPlaylistsForUser(User user) {
         if (user.getUsername().equals("admin")) {
-            // Retorna todas as playlists do sistema
-            return playlists.values()
-                .stream()
-                .map(Playlist::clone)
-                .collect(Collectors.toList());
+            // Retorna todas as playlists do sistema diretamente
+            return new ArrayList<>(playlists.values());
         } else {
-            return user.getLibrary().getUserPlaylists().stream()
-                .map(Playlist::clone)
-                .collect(Collectors.toList());
+            // Retorna as playlists da biblioteca do usuário diretamente
+            return new ArrayList<>(user.getLibrary().getUserPlaylists());
         }
     }
 
@@ -221,6 +217,15 @@ public class Spotifum implements Serializable {
         return userPlaylists;
     }
 
+    public UserMadePlaylist getUserMadePlaylistById(int playlistID, User user) {
+        for (Playlist playlist : playlists.values()) {
+            if (playlist instanceof UserMadePlaylist && playlist.getId() == playlistID && playlist.getUser().getUsername().equals(user.getUsername())) {
+                return (UserMadePlaylist) playlist.clone();
+            }
+        }
+        return null;
+    }
+
     public List<AutomaticallyGeneratedPlaylist> getAutoPlaylistsForUser(User user) {
         List<AutomaticallyGeneratedPlaylist> autoPlaylists = new ArrayList<>();
         for (Playlist playlist : playlists.values()) {
@@ -229,6 +234,15 @@ public class Spotifum implements Serializable {
             }
         }
         return autoPlaylists;
+    }
+
+    public AutomaticallyGeneratedPlaylist getAutoPlaylistById(int playlistID, User user) {
+        for (Playlist playlist : playlists.values()) {
+            if (playlist instanceof AutomaticallyGeneratedPlaylist && playlist.getId() == playlistID && playlist.getUser().getUsername().equals(user.getUsername())) {
+                return (AutomaticallyGeneratedPlaylist) playlist.clone();
+            }
+        }
+        return null;
     }
 
 
@@ -548,34 +562,40 @@ public class Spotifum implements Serializable {
     // FUNÇÃO PARA ADICIONAR MUSICA A PLAYLIST
 
     public void addSongToPlaylist(User user, int playlistID, int songID) throws IllegalArgumentException {
-        Playlist genericPlaylist = getPlaylist(playlistID);
-    
+        Playlist genericPlaylist = playlists.get(playlistID);
+
         // Verifica se a playlist existe e é do tipo UserMadePlaylist
         if (!(genericPlaylist instanceof UserMadePlaylist)) {
             throw new IllegalArgumentException("\nErro: Apenas playlists criadas manualmente pelo utilizador podem ser selecionadas.");
         }
-    
+
         UserMadePlaylist playlist = (UserMadePlaylist) genericPlaylist;
-    
+
         // Verifica se a playlist pertence ao usuário atual
         if (!playlist.getUser().getUsername().equals(user.getUsername())) {
             throw new IllegalArgumentException("\nErro: A playlist selecionada não pertence ao utilizador atual.");
         }
-    
+
         // Verifica se a música existe
         Song song = getSong(songID);
         if (song == null) {
             throw new IllegalArgumentException("\nErro: Não existe uma música com o ID " + songID + ".");
         }
-    
+
         // Adiciona a música à playlist
         playlist.addSong(song);
+
+        // Atualiza os atributos da playlist
+        playlist.setSongCount(playlist.getSongs().size());
+        playlist.setTotalDuration(playlist.getSongs().values().stream()
+            .mapToInt(Song::getDurationSeconds)
+            .sum());
     }
 
 
     // FUNÇÃO QUE REMOVE MUSICAS DA PLAYLIST
     public void removeSongFromPlaylist(User user, int playlistID, int songID) throws IllegalArgumentException {
-        Playlist genericPlaylist = getPlaylist(playlistID);
+        Playlist genericPlaylist = playlists.get(playlistID);
     
         // Verifica se a playlist existe e é do tipo UserMadePlaylist
         if (!(genericPlaylist instanceof UserMadePlaylist)) {
@@ -597,6 +617,11 @@ public class Spotifum implements Serializable {
     
         // Remove a música da playlist
         playlist.removeSong(songID);
+        playlist.setSongCount(playlist.getSongs().size());
+        playlist.setTotalDuration(playlist.getSongs().values().stream()
+            .mapToInt(Song::getDurationSeconds)
+            .sum());
+
     }
 
 

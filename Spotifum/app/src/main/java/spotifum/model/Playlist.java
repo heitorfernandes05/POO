@@ -19,6 +19,8 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
     private User user;
     private PlaylistPrivacy privacy;
     private LinkedHashMap<Integer, Song> songs;
+    private int songCount;
+    private int totalDuration;
 
 
     public Playlist() {
@@ -27,6 +29,8 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
         this.user = new User();
         this.privacy = null;
         this.songs = new LinkedHashMap<>();
+        this.songCount = 0;
+        this.totalDuration = 0;
     }
 
     public Playlist(int id, String name, User user, PlaylistPrivacy privacy, LinkedHashMap<Integer, Song> songs) {
@@ -35,6 +39,8 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
         this.user = user;
         this.privacy = privacy;
         this.songs = songs;
+        this.songCount = songs.size();
+        this.totalDuration = calculateTotalDuration(songs);
     }
 
     public Playlist(Playlist playlist) {
@@ -43,6 +49,16 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
         this.user = playlist.user;
         this.privacy = playlist.privacy;
         this.songs = new LinkedHashMap<>(playlist.songs);
+        this.songCount = playlist.songCount;
+        this.totalDuration = playlist.totalDuration;
+    }
+
+    private int calculateTotalDuration(LinkedHashMap<Integer, Song> songs) {
+        int totalDuration = 0;
+        for (Song song : songs.values()) {
+            totalDuration += song.getDurationSeconds();
+        }
+        return totalDuration;
     }
 
     public int getId() {
@@ -88,6 +104,8 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
 
     public void setSongs(LinkedHashMap<Integer, Song> songs) {
         this.songs = songs;
+        this.songCount = songs.size();
+        this.totalDuration = calculateTotalDuration(songs);
     }
 
     public StringBuilder getPlaylistDetails(){
@@ -105,11 +123,21 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
     public void addSong(Song song) {
         if (song != null) {
             getSongs().put(song.getId(), song);
+            setSongCount(getSongs().size());
+            setTotalDuration(getSongs().values().stream()
+                .mapToInt(Song::getDurationSeconds)
+                .sum());
         }
     }
 
     public void removeSong(int id) {
-        getSongs().remove(id);
+        Song removedSong = getSongs().remove(id);
+        if (removedSong != null) {
+            setSongCount(getSongs().size());
+            setTotalDuration(getSongs().values().stream()
+                .mapToInt(Song::getDurationSeconds)
+                .sum());
+        }
     }
 
     public Song getSong(int id) {
@@ -117,16 +145,22 @@ public abstract class Playlist implements Playable, MusicCollection, Serializabl
     }
 
     public int getSongCount() {
-        return getSongs().size();
+        return songCount;
     }
     
 
     public int getTotalDuration() {
-        int totalDuration = 0;
-        for (Song song : getSongs().values()) {
-            totalDuration += song.getDurationSeconds();
-        }
         return totalDuration;
+    }
+
+    public void setSongCount(int songCount) {
+        // Atualiza o número de músicas
+        this.songCount = songCount;
+    }
+
+    public void setTotalDuration(int totalDuration) {
+        // Atualiza a duração total
+        this.totalDuration = totalDuration;
     }
 
     public List<String> displayAllSongs() {

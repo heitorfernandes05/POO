@@ -72,7 +72,6 @@ public class AutomaticallyGeneratedPlaylist extends Playlist implements Serializ
         }
 
         List<String> playlistString = new ArrayList<>();
-        playlistString.add("Playing playlist: " + getName());
         for (Song song : getSongs().values()) {
             List<String> songString = song.play(user);
             if (songString != null) {

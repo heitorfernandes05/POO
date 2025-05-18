@@ -163,7 +163,7 @@ public class User implements Serializable {
                 if (points == 0) {
                     points = 100; 
                 }
-                points *= 0.025;
+                points *= 1.025;
                 break;
             default:
                 System.out.println("Plano desconhecido. Não foi possível calcular os pontos.");
