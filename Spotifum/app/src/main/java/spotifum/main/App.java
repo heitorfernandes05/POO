@@ -195,7 +195,10 @@ public class App {
         utilizadorMenu.setHandler(3, () -> displayPublicsPlaylists());
         utilizadorMenu.setHandler(4, () -> library(currentUser));
         utilizadorMenu.setHandler(5, () -> updateAccount(currentUser));
-        utilizadorMenu.setHandler(6, App::menuInicial);
+        utilizadorMenu.setHandler(6, () ->{
+                spotifum.save(DATA_FILE);
+                App.menuInicial();
+            });
 
         utilizadorMenu.run();
     }
